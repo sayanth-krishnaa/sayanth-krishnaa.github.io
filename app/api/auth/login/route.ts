@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getPortfolioData } from "@/lib/db";
 import { createSession, verifyAdminCredentials } from "@/lib/auth";
 
 export async function POST(request: Request) {
@@ -7,15 +6,15 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { username, password } = body;
 
-    if (!username || !password) {
+    if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
       return NextResponse.json(
         { error: "Username and password are required" },
         { status: 400 }
       );
     }
 
-    const data = await getPortfolioData();
-    const isUserValid = (username === data.admin.username || username === "admin");
+    const adminUsername = process.env.ADMIN_USERNAME || "admin";
+    const isUserValid = username === adminUsername;
     const isPasswordValid = await verifyAdminCredentials(password);
 
     if (!isUserValid || !isPasswordValid) {
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
       );
     }
 
-    await createSession(data.admin.username);
+    await createSession(adminUsername);
 
     return NextResponse.json({ success: true, message: "Logged in successfully" });
   } catch (error) {

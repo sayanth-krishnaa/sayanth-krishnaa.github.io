@@ -20,14 +20,19 @@ export default function ContactSection({ profile }: ContactSectionProps) {
   const [feedback, setFeedback] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(profile.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "loading") return;
     setStatus("loading");
     setFeedback("");
 
@@ -54,7 +59,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
   };
 
   return (
-    <section id="contact" className="py-32 bg-[#050608] relative border-t border-white/10">
+    <section id="contact" className="py-20 sm:py-28 bg-[#050608] relative border-t border-white/10">
       <div className="max-w-5xl mx-auto px-6 sm:px-8 text-center">
         {/* Tomasz Gajda Framed Box Header */}
         <div className="flex flex-col items-center mb-10">
@@ -72,7 +77,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
             <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
           </div>
 
-          <div className="tomasz-badge">CONTACT</div>
+          <h2 className="tomasz-badge">CONTACT</h2>
 
           <div className="flex items-center gap-4 mt-4">
             <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
@@ -93,23 +98,23 @@ export default function ContactSection({ profile }: ContactSectionProps) {
           Submit the form below or reach out directly for collaborations, inquiries, and consulting.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 text-left">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-10 text-left">
           {/* Direct Details Card */}
-          <div className="md:col-span-5 bg-[#0E1017] p-8 border border-white/15 shadow-xl flex flex-col justify-between">
+          <div className="md:col-span-5 min-w-0 bg-[#0E1017] p-5 sm:p-8 border border-white/15 shadow-xl flex flex-col justify-between">
             <div className="space-y-6">
               <div>
                 <h3 className="text-base font-black uppercase tracking-[0.2em] text-white mb-2">
                   Direct Inquiries
                 </h3>
                 <p className="text-xs text-gray-400 font-light leading-relaxed">
-                  Available for freelance projects, full-time engineering roles, and system architecture.
+                  For project discussions and professional inquiries.
                 </p>
               </div>
 
               {/* Email with copy button */}
               <div className="p-4 bg-[#050608] border border-white/10 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 overflow-hidden">
-                  <Mail className="w-4 h-4 text-[#C5A880] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#D4D4D4] shrink-0" />
                   <span className="text-xs text-gray-200 font-medium truncate">
                     {profile.email}
                   </span>
@@ -118,6 +123,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                   onClick={handleCopyEmail}
                   className="p-1.5 border border-white/10 hover:border-white text-gray-400 hover:text-white transition-colors shrink-0"
                   title="Copy email to clipboard"
+                  aria-label={copied ? "Email copied" : "Copy email"}
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
@@ -126,7 +132,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
               {/* Phone */}
               {profile.phone && (
                 <div className="p-4 bg-[#050608] border border-white/10 flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-[#C5A880] shrink-0" />
+                  <Phone className="w-4 h-4 text-[#D4D4D4] shrink-0" />
                   <span className="text-xs text-gray-200 font-medium">
                     {profile.phone}
                   </span>
@@ -135,7 +141,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
 
               {/* Location */}
               <div className="p-4 bg-[#050608] border border-white/10 flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-[#C5A880] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#D4D4D4] shrink-0" />
                 <span className="text-xs text-gray-200 font-medium">
                   {profile.location}
                 </span>
@@ -143,20 +149,24 @@ export default function ContactSection({ profile }: ContactSectionProps) {
             </div>
 
             <div className="pt-8 border-t border-white/10 text-xs text-gray-500 font-light">
-              Response time: typically within 24 hours.
+              Messages are submitted to the portfolio inbox.
             </div>
           </div>
 
           {/* Contact Form */}
-          <div className="md:col-span-7 bg-[#0E1017] p-8 sm:p-10 border border-white/15 shadow-2xl">
+          <div className="md:col-span-7 min-w-0 bg-[#0E1017] p-5 sm:p-10 border border-white/15 shadow-2xl">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
+                <label htmlFor="contact-name" className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
                   ENTER YOUR NAME*
                 </label>
                 <input
                   type="text"
                   required
+                  id="contact-name"
+                  name="name"
+                  maxLength={100}
+                  autoComplete="name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. John Doe"
@@ -165,12 +175,16 @@ export default function ContactSection({ profile }: ContactSectionProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
+                <label htmlFor="contact-email" className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
                   ENTER YOUR EMAIL*
                 </label>
                 <input
                   type="email"
                   required
+                  id="contact-email"
+                  name="email"
+                  maxLength={254}
+                  autoComplete="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="john@example.com"
@@ -179,11 +193,15 @@ export default function ContactSection({ profile }: ContactSectionProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
+                <label htmlFor="contact-phone" className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
                   PHONE NUMBER (OPTIONAL)
                 </label>
                 <input
-                  type="text"
+                  type="tel"
+                  id="contact-phone"
+                  name="phone"
+                  maxLength={30}
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="+1 555 123 4567"
@@ -192,12 +210,16 @@ export default function ContactSection({ profile }: ContactSectionProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
+                <label htmlFor="contact-message" className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
                   YOUR MESSAGE*
                 </label>
                 <textarea
                   required
                   rows={4}
+                  id="contact-message"
+                  name="message"
+                  maxLength={2000}
+                  autoComplete="off"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Tell me about your project, timeline, and goals..."
@@ -207,14 +229,14 @@ export default function ContactSection({ profile }: ContactSectionProps) {
 
               {/* Status Alert */}
               {status === "success" && (
-                <div className="flex items-center gap-2.5 p-3.5 bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-xs font-semibold">
+                <div role="status" className="flex items-center gap-2.5 p-3.5 bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{feedback}</span>
                 </div>
               )}
 
               {status === "error" && (
-                <div className="flex items-center gap-2.5 p-3.5 bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs font-semibold">
+                <div role="alert" className="flex items-center gap-2.5 p-3.5 bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs font-semibold">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{feedback}</span>
                 </div>
@@ -223,7 +245,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="w-full py-4 bg-white hover:bg-[#C5A880] text-black font-black text-xs uppercase tracking-[0.25em] transition-all flex items-center justify-center gap-3 shadow-xl hover:shadow-[#C5A880]/20 disabled:opacity-50"
+                className="w-full py-4 bg-white hover:bg-[#D4D4D4] text-black font-black text-xs uppercase tracking-[0.25em] transition-all flex items-center justify-center gap-3 shadow-xl hover:shadow-[#D4D4D4]/20 disabled:opacity-50"
               >
                 {status === "loading" ? (
                   <>

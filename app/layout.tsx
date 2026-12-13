@@ -10,7 +10,13 @@ const montserrat = Montserrat({
 
 export const metadata: Metadata = {
   title: "Sayanth Krishna | Portfolio",
-  description: "Personal Portfolio based on the iconic Tomasz Gajda design template, featuring full admin editing capabilities.",
+  description: "Explore Sayanth Krishna’s professional portfolio, technical skills, selected projects and contact information.",
+  openGraph: {
+    title: "Sayanth Krishna | Portfolio",
+    description: "Selected projects, technical skills and professional profile.",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Sayanth Krishna | Portfolio" },
   icons: {
     icon: "/assets/template/ic_baseline-double-arrow.svg",
   },

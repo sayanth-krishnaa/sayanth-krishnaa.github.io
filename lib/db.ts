@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import bcrypt from "bcryptjs";
 import { PortfolioData, ContactMessage, Skill, Project, ExploreService, Profile } from "@/types/portfolio";
 import { isSupabaseConfigured, getSupabaseAdmin } from "./supabase";
 
@@ -205,8 +204,8 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         skills,
         projects,
         admin: {
-          username: "admin",
-          passwordHash: bcrypt.hashSync("KITHUKRISHNA", 10),
+          username: process.env.ADMIN_USERNAME || "admin",
+          passwordHash: "",
         },
       };
     } catch (err) {
@@ -217,8 +216,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
   // Fallback to local /tmp file store
   ensureDirectoryExists();
   if (!fs.existsSync(PORTFOLIO_FILE)) {
-    const salt = bcrypt.genSaltSync(10);
-    const passwordHash = bcrypt.hashSync("KITHUKRISHNA", salt);
+    const passwordHash = "";
 
     const initialData: PortfolioData = {
       profile: DEFAULT_PROFILE,
@@ -226,7 +224,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       skills: DEFAULT_SKILLS,
       projects: DEFAULT_PROJECTS,
       admin: {
-        username: "admin",
+        username: process.env.ADMIN_USERNAME || "admin",
         passwordHash,
       },
     };
@@ -240,7 +238,8 @@ export async function getPortfolioData(): Promise<PortfolioData> {
 
   try {
     const raw = fs.readFileSync(PORTFOLIO_FILE, "utf8");
-    return JSON.parse(raw) as PortfolioData;
+    const data = JSON.parse(raw) as PortfolioData;
+    return { ...data, admin: { username: process.env.ADMIN_USERNAME || "admin", passwordHash: "" } };
   } catch {
     return {
       profile: DEFAULT_PROFILE,
@@ -248,8 +247,8 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       skills: DEFAULT_SKILLS,
       projects: DEFAULT_PROJECTS,
       admin: {
-        username: "admin",
-        passwordHash: bcrypt.hashSync("KITHUKRISHNA", 10),
+        username: process.env.ADMIN_USERNAME || "admin",
+        passwordHash: "",
       },
     };
   }
@@ -415,7 +414,7 @@ export async function addMessage(data: { name: string; email: string; phone?: st
   const sb = getSupabaseAdmin();
   if (sb) {
     try {
-      await sb.from("messages").insert({
+      const { error } = await sb.from("messages").insert({
         id: newMsg.id,
         name: newMsg.name,
         email: newMsg.email,
@@ -424,11 +423,15 @@ export async function addMessage(data: { name: string; email: string; phone?: st
         read: false,
         created_at: newMsg.createdAt,
       });
+      if (error) throw error;
+      return newMsg;
     } catch (err) {
       console.warn("Supabase message insert error:", err);
+      throw new Error("Message storage unavailable");
     }
   }
 
+  if (isServerless) throw new Error("Persistent message storage unavailable");
   const current = await getMessages();
   current.unshift(newMsg);
   
@@ -439,6 +442,7 @@ export async function addMessage(data: { name: string; email: string; phone?: st
     fs.renameSync(tempPath, MESSAGES_FILE);
   } catch (fsErr) {
     console.warn("Messages file write warning:", fsErr);
+    throw new Error("Message storage unavailable");
   }
   return newMsg;
 }

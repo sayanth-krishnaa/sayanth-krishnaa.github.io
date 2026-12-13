@@ -12,10 +12,10 @@ export default function HeroSection({ profile }: HeroSectionProps) {
   return (
     <section
       id="hero"
-      className="relative min-h-screen bg-[#050608] flex items-center pt-28 pb-16 overflow-hidden"
+      className="relative min-h-[85svh] bg-[#050608] flex items-center pt-28 pb-16 overflow-hidden"
     >
       {/* Ambient background glows */}
-      <div className="glow-accent w-[500px] h-[500px] bg-[#C5A880] top-1/4 -left-48" />
+      <div className="glow-accent w-[500px] h-[500px] bg-[#D4D4D4] top-1/4 -left-48" />
       <div className="glow-accent w-[400px] h-[400px] bg-blue-500/10 top-1/2 -right-40" />
 
       {/* Subtle grid pattern background */}
@@ -30,15 +30,15 @@ export default function HeroSection({ profile }: HeroSectionProps) {
 
       <div className="max-w-6xl mx-auto px-6 sm:px-8 w-full z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         {/* Left Column: Headlines & Actions */}
-        <div className="lg:col-span-7 space-y-7 text-left">
+        <div className="lg:col-span-7 min-w-0 space-y-7 text-left">
           {/* Status Badge */}
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-white/[0.04] border border-white/15 backdrop-blur-md">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="absolute inline-flex h-full w-full rounded-full bg-neutral-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-neutral-400"></span>
             </span>
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-300">
-              Available For New Projects & Roles
+              Personal portfolio
             </span>
           </div>
 
@@ -48,13 +48,13 @@ export default function HeroSection({ profile }: HeroSectionProps) {
               Hi, I am
             </p>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-white leading-[1.05]">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold break-words tracking-tight text-white leading-[1.05]">
               {profile.name}
             </h1>
 
             <div className="flex items-center gap-3 pt-1">
-              <div className="h-[2px] w-8 bg-[#C5A880]" />
-              <p className="text-sm sm:text-base font-extrabold text-[#C5A880] tracking-[0.2em] uppercase">
+              <div className="h-[2px] w-8 bg-[#D4D4D4]" />
+              <p className="text-sm sm:text-base font-extrabold text-[#D4D4D4] tracking-[0.2em] uppercase">
                 {profile.role}
               </p>
             </div>
@@ -70,7 +70,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
               <a
                 href={`mailto:${profile.email}`}
                 aria-label="Email"
-                className="w-12 h-12 bg-[#0F1117] border border-white/15 hover:border-[#C5A880] flex items-center justify-center transition-all hover:-translate-y-1 shadow-md hover:shadow-lg group"
+                className="w-12 h-12 bg-[#0F1117] border border-white/15 hover:border-[#D4D4D4] flex items-center justify-center transition-all hover:-translate-y-1 shadow-md hover:shadow-lg group"
                 title="Send Email"
               >
                 <Image
@@ -102,7 +102,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="w-12 h-12 bg-[#0F1117] border border-white/15 hover:border-[#C5A880] flex items-center justify-center transition-all hover:-translate-y-1 shadow-md group"
+                className="w-12 h-12 bg-[#0F1117] border border-white/15 hover:border-[#D4D4D4] flex items-center justify-center transition-all hover:-translate-y-1 shadow-md group"
                 title="LinkedIn Profile"
               >
                 <Image
@@ -120,7 +120,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
           <div className="flex flex-wrap items-center gap-4 pt-4">
             <Link
               href="#portfolio"
-              className="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-black font-black uppercase tracking-[0.2em] text-xs hover:bg-[#C5A880] transition-all shadow-xl hover:shadow-[#C5A880]/20 transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-black font-black uppercase tracking-[0.2em] text-xs hover:bg-[#D4D4D4] transition-all shadow-xl hover:shadow-[#D4D4D4]/20 transform hover:-translate-y-0.5"
             >
               <span>View Projects</span>
               <ArrowRight className="w-4 h-4" />
@@ -133,7 +133,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
               <span>Get in touch</span>
             </Link>
 
-            {profile.resumeUrl && (
+            {profile.resumeUrl && profile.resumeUrl !== "#" && (
               <a
                 href={profile.resumeUrl}
                 target="_blank"
@@ -151,7 +151,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
           <div className="relative w-full max-w-sm sm:max-w-md group">
             {/* Geometric Offset Frame */}
-            <div className="absolute -inset-3.5 border-2 border-white/20 transform translate-x-3 translate-y-3 -z-10 group-hover:border-[#C5A880]/50 transition-colors duration-500" />
+            <div className="absolute -inset-3.5 border-2 border-white/20 transform translate-x-3 translate-y-3 -z-10 group-hover:border-[#D4D4D4]/50 transition-colors duration-500" />
 
             {/* Portrait Image Container */}
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0D0F14] border border-white/15 shadow-2xl">
@@ -160,22 +160,22 @@ export default function HeroSection({ profile }: HeroSectionProps) {
                 alt={profile.name}
                 fill
                 priority
-                className="object-cover object-top filter grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                className="object-cover object-top filter grayscale contrast-125 group-hover:scale-[1.02] transition-all duration-700"
                 sizes="(max-width: 768px) 100vw, 420px"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050608] via-transparent to-transparent opacity-80" />
+              <div className="absolute inset-0 bg-black/10" />
 
               {/* Floating Glass Tag */}
               <div className="absolute bottom-5 left-5 right-5 p-4 bg-[#050608]/85 backdrop-blur-xl border border-white/15 shadow-lg flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#C5A880]">
+                  <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#D4D4D4]">
                     {profile.location}
                   </p>
                   <p className="text-xs font-extrabold uppercase tracking-wider text-white mt-0.5">
-                    Full-Stack & UI Architecture
+                    {profile.role}
                   </p>
                 </div>
-                <Sparkles className="w-5 h-5 text-[#C5A880] shrink-0" />
+                <Sparkles className="w-5 h-5 text-[#D4D4D4] shrink-0" />
               </div>
             </div>
           </div>

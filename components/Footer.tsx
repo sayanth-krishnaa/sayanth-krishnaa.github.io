@@ -12,18 +12,18 @@ interface FooterProps {
 
 export default function Footer({ profile }: FooterProps) {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   return (
-    <footer className="bg-[#030405] border-t border-white/10 py-20 text-center text-gray-400 relative">
+    <footer className="bg-[#030405] border-t border-white/10 py-12 text-center text-gray-400 relative">
       <div className="max-w-5xl mx-auto px-6 sm:px-8 flex flex-col items-center">
         {/* Back to top button */}
         <button
           onClick={scrollToTop}
           className="group flex flex-col items-center gap-2.5 mb-12 text-[11px] font-black uppercase tracking-[0.25em] text-gray-400 hover:text-white transition-colors"
         >
-          <div className="w-11 h-11 border border-white/20 group-hover:border-[#C5A880] group-hover:bg-[#C5A880]/10 flex items-center justify-center transition-all transform group-hover:-translate-y-1 shadow-md">
+          <div className="w-11 h-11 border border-white/20 group-hover:border-[#D4D4D4] group-hover:bg-[#D4D4D4]/10 flex items-center justify-center transition-all transform group-hover:-translate-y-1 shadow-md">
             <Image
               src="/assets/template/ic_baseline-double-arrow.svg"
               alt="Back to top"
@@ -87,12 +87,12 @@ export default function Footer({ profile }: FooterProps) {
           <p className="tracking-wider">
             © {new Date().getFullYear()} {profile.name}. All rights reserved.
           </p>
-          <div className="flex items-center justify-center gap-3 pt-1">
-            <span>Tomasz Gajda Portfolio System</span>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <span>Portfolio</span>
             <span>•</span>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C5A880] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D4D4D4] hover:text-white transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Admin Portal</span>
