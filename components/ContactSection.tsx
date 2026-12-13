@@ -200,7 +200,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                   type="tel"
                   id="contact-phone"
                   name="phone"
-                  maxLength={40}
+                  maxLength={30}
                   autoComplete="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -218,7 +218,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                   rows={4}
                   id="contact-message"
                   name="message"
-                  maxLength={5000}
+                  maxLength={2000}
                   autoComplete="off"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
