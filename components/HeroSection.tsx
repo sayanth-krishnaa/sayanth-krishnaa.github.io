@@ -30,7 +30,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
 
       <div className="max-w-6xl mx-auto px-6 sm:px-8 w-full z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         {/* Left Column: Headlines & Actions */}
-        <div className="lg:col-span-7 space-y-7 text-left">
+        <div className="lg:col-span-7 min-w-0 space-y-7 text-left">
           {/* Status Badge */}
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-white/[0.04] border border-white/15 backdrop-blur-md">
             <span className="relative flex h-2 w-2">
@@ -48,7 +48,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
               Hi, I am
             </p>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.05]">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold break-words tracking-tight text-white leading-[1.05]">
               {profile.name}
             </h1>
 
@@ -133,7 +133,7 @@ export default function HeroSection({ profile }: HeroSectionProps) {
               <span>Get in touch</span>
             </Link>
 
-            {profile.resumeUrl && (
+            {profile.resumeUrl && profile.resumeUrl !== "#" && (
               <a
                 href={profile.resumeUrl}
                 target="_blank"
