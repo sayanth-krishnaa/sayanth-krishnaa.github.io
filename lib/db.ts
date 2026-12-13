@@ -415,7 +415,7 @@ export async function addMessage(data: { name: string; email: string; phone?: st
   const sb = getSupabaseAdmin();
   if (sb) {
     try {
-      await sb.from("messages").insert({
+      const { error } = await sb.from("messages").insert({
         id: newMsg.id,
         name: newMsg.name,
         email: newMsg.email,
@@ -424,11 +424,15 @@ export async function addMessage(data: { name: string; email: string; phone?: st
         read: false,
         created_at: newMsg.createdAt,
       });
+      if (error) throw error;
+      return newMsg;
     } catch (err) {
       console.warn("Supabase message insert error:", err);
+      throw new Error("Message storage unavailable");
     }
   }
 
+  if (isServerless) throw new Error("Persistent message storage unavailable");
   const current = await getMessages();
   current.unshift(newMsg);
   
@@ -439,6 +443,7 @@ export async function addMessage(data: { name: string; email: string; phone?: st
     fs.renameSync(tempPath, MESSAGES_FILE);
   } catch (fsErr) {
     console.warn("Messages file write warning:", fsErr);
+    throw new Error("Message storage unavailable");
   }
   return newMsg;
 }
