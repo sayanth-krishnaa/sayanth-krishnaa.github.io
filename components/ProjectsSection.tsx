@@ -12,7 +12,7 @@ interface ProjectsSectionProps {
 export default function ProjectsSection({ projects }: ProjectsSectionProps) {
   const [filter, setFilter] = useState<"all" | "coded" | "designed">("all");
 
-  const filteredProjects = projects.filter((project) => {
+  const filteredProjects = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured)).filter((project) => {
     if (filter === "all") return true;
     return project.category === filter;
   });
@@ -36,7 +36,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
             <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
           </div>
 
-          <div className="tomasz-badge">PORTFOLIO</div>
+          <h2 className="tomasz-badge">PORTFOLIO</h2>
 
           <div className="flex items-center gap-4 mt-4">
             <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
@@ -128,7 +128,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-white/10">
-                  {project.demoUrl && (
+                  {project.demoUrl && project.demoUrl !== "#" && (
                     <a
                       href={project.demoUrl}
                       target="_blank"
@@ -140,7 +140,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
                     </a>
                   )}
 
-                  {project.githubUrl && (
+                  {project.githubUrl && project.githubUrl !== "#" && (
                     <a
                       href={project.githubUrl}
                       target="_blank"
