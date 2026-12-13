@@ -206,7 +206,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         projects,
         admin: {
           username: "admin",
-          passwordHash: bcrypt.hashSync("KITHUKRISHNA", 10),
+          passwordHash: process.env.ADMIN_PASSWORD_HASH || "",
         },
       };
     } catch (err) {
@@ -218,7 +218,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
   ensureDirectoryExists();
   if (!fs.existsSync(PORTFOLIO_FILE)) {
     const salt = bcrypt.genSaltSync(10);
-    const passwordHash = bcrypt.hashSync("KITHUKRISHNA", salt);
+    const passwordHash = process.env.ADMIN_PASSWORD_HASH || "";
 
     const initialData: PortfolioData = {
       profile: DEFAULT_PROFILE,
@@ -249,7 +249,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
       projects: DEFAULT_PROJECTS,
       admin: {
         username: "admin",
-        passwordHash: bcrypt.hashSync("KITHUKRISHNA", 10),
+        passwordHash: process.env.ADMIN_PASSWORD_HASH || "",
       },
     };
   }
