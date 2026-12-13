@@ -8,8 +8,8 @@
   --bg-card: #12141a;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.25);
-  --accent: #c5a880;
-  --accent-glow: rgba(197, 168, 128, 0.15);
+  --accent: #d4d4d4;
+  --accent-glow: rgba(212, 212, 212, 0.15);
 }
 
 html {
@@ -23,8 +23,7 @@ body {
   background-color: var(--bg-primary);
   color: #ffffff;
   overflow-x: hidden;
-  selection-background-color: #c5a880;
-  selection-color: #000000;
+
 }
 
 /* Custom Scrollbar */
@@ -60,8 +59,8 @@ body {
 }
 
 .tomasz-badge:hover {
-  border-color: #c5a880;
-  box-shadow: 0 0 25px rgba(197, 168, 128, 0.25);
+  border-color: #d4d4d4;
+  box-shadow: 0 0 25px rgba(212, 212, 212, 0.25);
 }
 
 /* Glass Card */
@@ -79,7 +78,7 @@ body {
 .glass-panel-hover:hover {
   border-color: rgba(255, 255, 255, 0.25);
   transform: translateY(-4px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(197, 168, 128, 0.1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 212, 212, 0.1);
 }
 
 /* Tomasz Signature Input */
@@ -97,8 +96,8 @@ body {
   outline: none;
   background: rgba(18, 20, 26, 0.95);
   border-color: rgba(255, 255, 255, 0.25);
-  border-left-color: #c5a880;
-  box-shadow: 0 0 20px rgba(197, 168, 128, 0.15);
+  border-left-color: #d4d4d4;
+  box-shadow: 0 0 20px rgba(212, 212, 212, 0.15);
 }
 
 /* Glow Elements */
@@ -109,3 +108,10 @@ body {
   pointer-events: none;
   opacity: 0.15;
 }
+
+::selection { background: #e5e5e5; color: #171717; }
+:focus-visible { outline: 2px solid #e5e5e5; outline-offset: 4px; }
+section[id] { scroll-margin-top: 88px; }
+.tomasz-badge { font-size: clamp(.85rem, 3vw, 1.15rem); padding: 12px 24px; letter-spacing: .18em; border-width: 1px; box-shadow: none; }
+.glow-accent { display: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
