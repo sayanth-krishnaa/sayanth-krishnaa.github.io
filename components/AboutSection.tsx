@@ -5,17 +5,19 @@ import { Profile, ExploreService } from "@/types/portfolio";
 interface AboutSectionProps {
   profile: Profile;
   services: ExploreService[];
+  projectCount: number;
+  skillCount: number;
 }
 
-export default function AboutSection({ profile, services }: AboutSectionProps) {
+export default function AboutSection({ profile, services, projectCount, skillCount }: AboutSectionProps) {
   const stats = [
-    { label: "Projects Completed", value: "12+" },
-    { label: "Core Technologies", value: "16+" },
-    { label: "Code Quality", value: "100%" },
+    { label: "Portfolio projects", value: projectCount },
+    { label: "Listed skills", value: skillCount },
+    { label: "Services", value: services.length },
   ];
 
   return (
-    <section id="about" className="py-32 bg-[#090A0E] relative border-t border-white/10">
+    <section id="about" className="py-20 sm:py-28 bg-[#090A0E] relative border-t border-white/10">
       <div className="max-w-6xl mx-auto px-6 sm:px-8 text-center">
         {/* Tomasz Gajda Framed Box Header */}
         <div className="flex flex-col items-center mb-14">
@@ -33,7 +35,7 @@ export default function AboutSection({ profile, services }: AboutSectionProps) {
             <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
           </div>
 
-          <div className="tomasz-badge">ABOUT ME</div>
+          <h2 className="tomasz-badge">ABOUT ME</h2>
 
           <div className="flex items-center gap-4 mt-4">
             <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
@@ -65,7 +67,7 @@ export default function AboutSection({ profile, services }: AboutSectionProps) {
               <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                 {s.value}
               </span>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#C5A880] font-bold mt-2">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#D4D4D4] font-bold mt-2">
                 {s.label}
               </span>
             </div>
@@ -82,16 +84,16 @@ export default function AboutSection({ profile, services }: AboutSectionProps) {
             {services.map((service, index) => (
               <div
                 key={service.id}
-                className="relative bg-[#0E1017] border border-white/15 p-8 flex flex-col justify-between group hover:border-[#C5A880] transition-all duration-300 shadow-xl overflow-hidden"
+                className="relative bg-[#0E1017] border border-white/15 p-8 flex flex-col justify-between group hover:border-[#D4D4D4] transition-all duration-300 shadow-xl overflow-hidden"
               >
                 {/* Number Watermark */}
-                <span className="absolute top-4 right-4 text-4xl font-black text-white/[0.04] group-hover:text-[#C5A880]/15 transition-colors pointer-events-none">
+                <span className="absolute top-4 right-4 text-4xl font-black text-white/[0.04] group-hover:text-[#D4D4D4]/15 transition-colors pointer-events-none">
                   0{index + 1}
                 </span>
 
                 <div>
                   {/* Service Icon */}
-                  <div className="w-14 h-14 mb-8 flex items-center justify-center p-2.5 bg-white/5 border border-white/10 group-hover:border-[#C5A880] transition-colors">
+                  <div className="w-14 h-14 mb-8 flex items-center justify-center p-2.5 bg-white/5 border border-white/10 group-hover:border-[#D4D4D4] transition-colors">
                     <Image
                       src={service.icon || "/assets/template/img_533288 1.png"}
                       alt={service.title}
@@ -101,19 +103,16 @@ export default function AboutSection({ profile, services }: AboutSectionProps) {
                     />
                   </div>
 
-                  <h4 className="text-base font-black tracking-[0.2em] text-white uppercase mb-3 pb-2 border-b border-white/15 group-hover:border-[#C5A880] transition-colors">
+                  <h4 className="text-base font-black tracking-[0.2em] text-white uppercase mb-3 pb-2 border-b border-white/15 group-hover:border-[#D4D4D4] transition-colors">
                     {service.title}
                   </h4>
 
-                  <p className="text-xs text-gray-400 font-light leading-relaxed">
+                  <p className="text-sm text-gray-300 leading-relaxed">
                     {service.description}
                   </p>
                 </div>
 
-                <div className="pt-6 mt-4 flex items-center gap-2 text-[11px] uppercase tracking-widest font-bold text-[#C5A880] opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span>Learn more</span>
-                  <span>→</span>
-                </div>
+                
               </div>
             ))}
           </div>
