@@ -1,135 +1,118 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { ShieldCheck, Menu, X, ArrowUpRight } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 
-interface NavbarProps {
-  name: string;
-}
+const SECTIONS = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "portfolio", label: "Projects" },
+  { id: "contact", label: "Contact" },
+];
 
-export default function Navbar({ name }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+function useActiveSection(): string {
+  const [active, setActive] = useState("hero");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    // A thin band just above the middle of the viewport decides the section.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries.find((entry) => entry.isIntersecting);
+        if (current) setActive(current.target.id);
+      },
+      { rootMargin: "-40% 0px -58% 0px" }
+    );
+    ["hero", ...SECTIONS.map(({ id }) => id)].forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
   }, []);
 
-  const navLinks = [
-    { label: "About me", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Portfolio", href: "#portfolio" },
-    { label: "Contact", href: "#contact" },
-  ];
+  return active;
+}
+
+const iconButton = "grid h-11 w-11 place-items-center rounded-md hover:bg-hover sm:h-9 sm:w-9";
+
+export default function Navbar({ name }: { name: string }) {
+  const active = useActiveSection();
+  const menu = useRef<HTMLDialogElement>(null);
+  const closeMenu = () => menu.current?.close();
+
+  useEffect(() => {
+    // The menu only exists on phones; do not leave it open after a rotation.
+    const media = window.matchMedia("(min-width: 640px)");
+    media.addEventListener("change", closeMenu);
+    return () => media.removeEventListener("change", closeMenu);
+  }, []);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-[#050608]/85 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-2xl shadow-black/80"
-          : "bg-transparent py-6"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 flex items-center justify-between">
-        {/* Brand / ITB Logo */}
-        <Link href="#hero" className="flex items-center gap-3.5 group">
-          <div className="relative w-11 h-9 flex items-center justify-center p-1 bg-white/5 border border-white/10 group-hover:border-white/40 transition-colors">
-            <Image
-              src="/assets/template/Logo ITB.png"
-              alt="Logo"
-              width={38}
-              height={32}
-              className="object-contain filter invert contrast-200 group-hover:scale-105 transition-transform"
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-black tracking-[0.2em] text-xs uppercase text-white group-hover:text-[#C5A880] transition-colors">
-              {name}
-            </span>
-            <span className="text-[10px] tracking-widest uppercase text-gray-500">
-              Portfolio
-            </span>
-          </div>
-        </Link>
+    <>
+      <a
+        href="#main"
+        className="btn btn-primary sr-only focus:not-sr-only focus:!fixed focus:left-3 focus:top-3 focus:z-50 focus:!px-4"
+      >
+        Skip to content
+      </a>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="text-xs uppercase tracking-[0.22em] font-bold text-gray-300 hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C5A880] hover:after:w-full after:transition-all duration-300"
+      <header
+        className="fixed inset-x-0 top-0 z-30 px-3 pt-3 text-ink sm:px-6 sm:pt-4"
+      >
+        <div className="mx-auto flex max-w-[1160px] items-center justify-between rounded-lg border-hair border-line bg-canvas/70 py-1.5 pl-4 pr-1.5 backdrop-blur-xl backdrop-saturate-150">
+          <a href="#hero" className="rounded-sm font-brand text-[15px] font-medium leading-9">
+            {name}
+          </a>
+          <div className="flex items-center gap-1">
+            <nav aria-label="Sections" className="hidden items-center gap-0.5 sm:flex">
+              {SECTIONS.map(({ id, label }) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={active === id ? "location" : undefined}
+                  className="row !min-h-[36px] !px-3"
+                >
+                  {label}
+                </a>
+              ))}
+            </nav>
+            <ThemeToggle className={iconButton} />
+            <button
+              type="button"
+              onClick={() => menu.current?.showModal()}
+              aria-label="Open menu"
+              className={`${iconButton} sm:!hidden`}
             >
-              {link.label}
-            </Link>
-          ))}
-
-          {/* Quick CTA */}
-          <Link
-            href="#contact"
-            className="group relative inline-flex items-center gap-1.5 px-5 py-2.5 bg-white text-black font-extrabold text-xs uppercase tracking-[0.2em] hover:bg-[#C5A880] transition-all duration-300 shadow-md hover:shadow-xl hover:shadow-[#C5A880]/15"
-          >
-            <span>Contact Me</span>
-            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </Link>
-
-          {/* Admin shortcut */}
-          <Link
-            href="/admin"
-            className="flex items-center gap-1.5 px-3 py-1.5 border border-white/15 hover:border-white/50 text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all bg-white/[0.02]"
-            title="Admin CMS Portal"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#C5A880]" />
-            <span>Admin</span>
-          </Link>
-        </nav>
-
-        {/* Mobile Hamburger */}
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden p-2 text-white border border-white/20 bg-white/5 hover:bg-white/10"
-          aria-label="Open menu"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Mobile Menu Dropdown */}
-      {mobileOpen && (
-        <div className="md:hidden bg-[#0A0C10] border-b border-white/15 px-8 py-6 space-y-4 shadow-2xl animate-in slide-in-from-top duration-300">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="block text-xs uppercase tracking-[0.2em] font-bold text-gray-300 hover:text-[#C5A880] py-2"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-            <Link
-              href="#contact"
-              onClick={() => setMobileOpen(false)}
-              className="px-5 py-2.5 bg-white text-black font-black text-xs uppercase tracking-widest"
-            >
-              Contact Me
-            </Link>
-            <Link
-              href="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-[#C5A880]"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Admin</span>
-            </Link>
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
         </div>
-      )}
-    </header>
+      </header>
+
+      <dialog ref={menu} aria-label="Menu" className="menu bg-canvas text-ink">
+        <div className="flex h-full flex-col p-5">
+          <button
+            type="button"
+            onClick={closeMenu}
+            aria-label="Close menu"
+            className={`${iconButton} ml-auto`}
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <nav aria-label="Menu sections" className="mt-auto pb-6">
+            {SECTIONS.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={closeMenu}
+                className="block py-2 font-brand text-[40px] font-medium leading-[48px] tracking-[-0.03em]"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </dialog>
+    </>
   );
 }

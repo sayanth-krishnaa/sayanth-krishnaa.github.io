@@ -257,28 +257,10 @@ export async function getPortfolioData(): Promise<PortfolioData> {
 
 export async function savePortfolioData(data: PortfolioData): Promise<void> {
   const sb = getSupabaseAdmin();
-  let supabaseSuccess = false;
 
   // 1. If Supabase is configured, sync directly to Supabase tables
   if (sb) {
     try {
-      // Clean up deleted items from Supabase tables
-      const projectIds = data.projects.map((p) => p.id);
-      const skillIds = data.skills.map((s) => s.id);
-      const serviceIds = data.services.map((s) => s.id);
-
-      await Promise.all([
-        projectIds.length > 0
-          ? sb.from("projects").delete().not("id", "in", `(${projectIds.join(",")})`)
-          : sb.from("projects").delete().neq("id", ""),
-        skillIds.length > 0
-          ? sb.from("skills").delete().not("id", "in", `(${skillIds.join(",")})`)
-          : sb.from("skills").delete().neq("id", ""),
-        serviceIds.length > 0
-          ? sb.from("services").delete().not("id", "in", `(${serviceIds.join(",")})`)
-          : sb.from("services").delete().neq("id", ""),
-      ]);
-
       const results = await Promise.all([
         sb.from("profiles").upsert({
           id: "default",
@@ -337,14 +319,23 @@ export async function savePortfolioData(data: PortfolioData): Promise<void> {
           : Promise.resolve({ error: null }),
       ]);
 
-      const errResult = results.find((r) => r && "error" in r && r.error);
-      if (errResult && errResult.error) {
-        console.error("Supabase upsert returned error:", errResult.error);
-      } else {
-        supabaseSuccess = true;
-      }
+      const failed = results.find((r) => r.error);
+      if (failed?.error) throw failed.error;
+
+      // Remove deleted items only once the new rows are safely stored
+      const removals = await Promise.all(
+        (["projects", "skills", "services"] as const).map((table) => {
+          const ids = data[table].map((item) => item.id);
+          return ids.length > 0
+            ? sb.from(table).delete().not("id", "in", `(${ids.join(",")})`)
+            : sb.from(table).delete().neq("id", "");
+        })
+      );
+      const failedRemoval = removals.find((r) => r.error);
+      if (failedRemoval?.error) throw failedRemoval.error;
     } catch (err) {
-      console.warn("Supabase upsert error:", err);
+      console.error("Supabase save failed:", err);
+      throw new Error("Could not save to the database");
     }
   }
 
@@ -356,11 +347,8 @@ export async function savePortfolioData(data: PortfolioData): Promise<void> {
     fs.renameSync(tempPath, PORTFOLIO_FILE);
   } catch (fsErr) {
     console.warn("Local storage write warning:", fsErr);
-    // If Supabase succeeded, we don't need to throw an error
-    if (!supabaseSuccess && !sb) {
-      // If neither Supabase nor local disk succeeded
-      console.error("No writable storage available:", fsErr);
-    }
+    // With Supabase the data is already stored; without it nothing was saved
+    if (!sb) throw new Error("Could not write to local storage");
   }
 }
 
@@ -447,9 +435,11 @@ export async function markMessageRead(id: string): Promise<void> {
   const sb = getSupabaseAdmin();
   if (sb) {
     try {
-      await sb.from("messages").update({ read: true }).eq("id", id);
+      const { error } = await sb.from("messages").update({ read: true }).eq("id", id);
+      if (error) throw error;
     } catch (err) {
-      console.warn("Supabase message update error:", err);
+      console.error("Supabase message update error:", err);
+      throw new Error("Could not update the message");
     }
   }
 
@@ -460,6 +450,7 @@ export async function markMessageRead(id: string): Promise<void> {
     fs.writeFileSync(MESSAGES_FILE, JSON.stringify(updated, null, 2), "utf8");
   } catch (e) {
     console.warn("Mark read file write warning:", e);
+    if (!sb) throw e;
   }
 }
 
@@ -467,9 +458,11 @@ export async function deleteMessage(id: string): Promise<void> {
   const sb = getSupabaseAdmin();
   if (sb) {
     try {
-      await sb.from("messages").delete().eq("id", id);
+      const { error } = await sb.from("messages").delete().eq("id", id);
+      if (error) throw error;
     } catch (err) {
-      console.warn("Supabase message delete error:", err);
+      console.error("Supabase message delete error:", err);
+      throw new Error("Could not delete the message");
     }
   }
 
@@ -480,5 +473,6 @@ export async function deleteMessage(id: string): Promise<void> {
     fs.writeFileSync(MESSAGES_FILE, JSON.stringify(updated, null, 2), "utf8");
   } catch (e) {
     console.warn("Delete message file write warning:", e);
+    if (!sb) throw e;
   }
 }

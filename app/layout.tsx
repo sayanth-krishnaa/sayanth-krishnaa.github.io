@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["500"],
   variable: "--font-montserrat",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
   title: "Sayanth Krishna | Portfolio",
-  description: "Personal Portfolio based on the iconic Tomasz Gajda design template, featuring full admin editing capabilities.",
+  description:
+    "Sayanth Krishna is a full-stack developer and QA in Kerala, India, building fast, interactive web experiences.",
   icons: {
     icon: "/assets/template/ic_baseline-double-arrow.svg",
   },
 };
+
+// Runs before first paint so a saved light theme never flashes dark.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -22,10 +32,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark scroll-smooth ${montserrat.variable}`}>
-      <body className="bg-[#000000] text-[#FFFFFF] font-sans antialiased min-h-screen flex flex-col">
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`${montserrat.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
   );
 }

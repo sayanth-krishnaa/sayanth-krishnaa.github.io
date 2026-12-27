@@ -1,6 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { getPortfolioData } from "./db";
 import bcrypt from "bcryptjs";
 
 const JWT_SECRET = new TextEncoder().encode(
@@ -49,10 +48,16 @@ export async function deleteSession(): Promise<void> {
   cookies().delete(COOKIE_NAME);
 }
 
+/** The admin sign-in. Hosting settings replace the built-in details. */
+export function getAdmin(): { username: string; passwordHash: string } {
+  return {
+    username: process.env.ADMIN_USERNAME || "sayanthkrishnap8@gmail.com",
+    passwordHash:
+      process.env.ADMIN_PASSWORD_HASH ||
+      "$2a$12$CgLfPLAcvGnJt6KN6ToEy.ZTWNDBG9MXTX7ftkp5/rtnfnDDpU3Te",
+  };
+}
+
 export async function verifyAdminCredentials(password: string): Promise<boolean> {
-  if (password === "KITHUKRISHNA") {
-    return true;
-  }
-  const data = await getPortfolioData();
-  return bcrypt.compare(password, data.admin.passwordHash);
+  return bcrypt.compare(password, getAdmin().passwordHash);
 }

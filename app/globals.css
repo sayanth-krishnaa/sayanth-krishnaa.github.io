@@ -2,110 +2,762 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-primary: #050608;
-  --bg-secondary: #0b0d12;
-  --bg-card: #12141a;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.25);
-  --accent: #c5a880;
-  --accent-glow: rgba(197, 168, 128, 0.15);
+/* Colour channels are stored bare so Tailwind can apply opacity modifiers.
+   Components only use the semantic names mapped in tailwind.config.ts. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: 21 21 23;
+  --sidebar: 27 27 28;
+  --layer-1: 35 35 36;
+  --layer-2: 44 44 46;
+  --layer-3: 53 54 56;
+  --ink: 249 250 251;
+  --ink-2: 207 211 214;
+  --ink-3: 159 164 171;
+  --accent: 122 170 255;
+  --accent-soft: 86 134 254;
+  --success: 78 209 126;
+  --danger: 255 128 128;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.22);
+  --hover: rgb(255 255 255 / 0.08);
+  --active: rgb(255 255 255 / 0.14);
+  --key-top: 50 51 54;
+  --key-side: 30 30 33;
+  --lift: 0 3px 8px rgb(0 0 0 / 0.16), 0 0 24px rgb(0 0 0 / 0.12);
 }
 
-html {
-  scroll-behavior: smooth;
-  font-family: var(--font-montserrat), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg-primary);
-  color: #ffffff;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: 255 255 255;
+  --sidebar: 249 250 251;
+  --layer-1: 255 255 255;
+  --layer-2: 245 247 250;
+  --layer-3: 235 238 242;
+  --ink: 15 17 21;
+  --ink-2: 67 69 74;
+  --ink-3: 97 102 107;
+  --accent: 47 94 204;
+  --accent-soft: 65 118 230;
+  --success: 21 128 61;
+  --danger: 200 24 24;
+  --line: rgb(0 0 0 / 0.12);
+  --line-strong: rgb(0 0 0 / 0.22);
+  --hover: rgb(38 49 72 / 0.06);
+  --active: rgb(38 49 72 / 0.1);
+  --key-top: 250 251 252;
+  --key-side: 200 205 214;
+  --lift: 0 3px 8px rgb(0 0 0 / 0.04), 0 0 24px rgb(0 0 0 / 0.05);
 }
 
-body {
-  background-color: var(--bg-primary);
-  color: #ffffff;
-  overflow-x: hidden;
-  selection-background-color: #c5a880;
-  selection-color: #000000;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Skills and each project pull into place; the rest scrolls freely. */
+    scroll-snap-type: y proximity;
+    background-color: rgb(var(--canvas));
+  }
+
+  body {
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--ink));
+  }
+
+  ::selection {
+    background: rgb(var(--accent-soft) / 0.4);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 48px;
+  }
+
+  ::placeholder {
+    color: rgb(var(--ink-3));
+    opacity: 1;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #050608;
-}
-::-webkit-scrollbar-thumb {
-  background: #222630;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3a4150;
+@layer components {
+  /* Floating surfaces draw their hairline inside the shadow, so the edge takes
+     no layout space and never doubles up with a border. */
+  .surface {
+    background-color: rgb(var(--layer-1));
+    box-shadow: 0 0 0 0.5px var(--line-strong), var(--lift);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    transition: background-color 0.1s, opacity 0.1s;
+  }
+
+  .btn-primary {
+    background-color: rgb(var(--ink));
+    color: rgb(var(--canvas));
+  }
+
+  .btn-quiet {
+    border: 0.5px solid var(--line-strong);
+    color: rgb(var(--ink));
+  }
+
+  .btn-danger {
+    border: 1px solid rgb(var(--danger) / 0.4);
+    color: rgb(var(--danger));
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: rgb(var(--ink-2));
+    transition: background-color 0.1s, color 0.1s;
+  }
+
+  .row[aria-current],
+  .row[data-selected="true"] {
+    background-color: var(--active);
+    color: rgb(var(--ink));
+  }
+
+  .field {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 0.5px solid var(--line-strong);
+    border-radius: 12px;
+    background-color: rgb(var(--layer-2));
+    color: rgb(var(--ink));
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .field:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .icon-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: rgb(var(--ink-2));
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.3;
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .btn-quiet:hover,
+    .row:hover:not([aria-current]):not([data-selected="true"]) {
+      background-color: var(--hover);
+    }
+
+    .row:hover {
+      color: rgb(var(--ink));
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background-color: var(--hover);
+      color: rgb(var(--ink));
+    }
+
+    .btn-danger:hover {
+      background-color: rgb(var(--danger) / 0.12);
+    }
+  }
+
+  /* Touch text fields stay at 16px so iOS does not zoom on focus. */
+  @media (pointer: coarse) {
+    .field {
+      font-size: 16px;
+    }
+
+    .row,
+    .btn {
+      min-height: 44px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
 }
 
-/* Tomasz Gajda Iconic Framed Badge */
-.tomasz-badge {
-  display: inline-flex;
+/* Smoothed corners where the browser supports them; circles opt out. */
+@supports (corner-shape: superellipse(1.5)) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: superellipse(1.5);
+  }
+
+  .rounded-full {
+    corner-shape: round;
+  }
+}
+
+dialog.menu {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+}
+
+dialog.menu[open] {
+  animation: menu-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-14deg);
+    transform-origin: top;
+  }
+}
+
+/* Admin: a side list on wide screens, a tab bar under the thumb on phones. */
+.admin-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  border-top: 0.5px solid var(--line-strong);
+  background: rgb(var(--canvas) / 0.9);
+  backdrop-filter: blur(20px);
+}
+
+.admin-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 3px solid #ffffff;
-  padding: 10px 36px;
-  font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #ffffff;
-  background: #050608;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 1px 1px rgba(255, 255, 255, 0.1);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 3px;
+  min-height: 52px;
+  border-radius: 12px;
+  color: rgb(var(--ink-3));
+  font-size: 11px;
+  line-height: 14px;
 }
 
-.tomasz-badge:hover {
-  border-color: #c5a880;
-  box-shadow: 0 0 25px rgba(197, 168, 128, 0.25);
+.admin-tab[aria-current] {
+  background: var(--active);
+  color: rgb(var(--ink));
 }
 
-/* Glass Card */
-.glass-panel {
-  background: rgba(18, 20, 26, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
-}
-
-.glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.glass-panel-hover:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-4px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(197, 168, 128, 0.1);
-}
-
-/* Tomasz Signature Input */
-.tomasz-input {
-  background: rgba(11, 13, 18, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 4px solid #ffffff;
-  color: #ffffff;
-  padding: 14px 18px;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  transition: all 0.25s ease;
-}
-.tomasz-input:focus {
-  outline: none;
-  background: rgba(18, 20, 26, 0.95);
-  border-color: rgba(255, 255, 255, 0.25);
-  border-left-color: #c5a880;
-  box-shadow: 0 0 20px rgba(197, 168, 128, 0.15);
-}
-
-/* Glow Elements */
-.glow-accent {
+.admin-count {
   position: absolute;
-  border-radius: 9999px;
-  filter: blur(120px);
-  pointer-events: none;
-  opacity: 0.15;
+  top: 3px;
+  left: calc(50% + 5px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgb(var(--accent));
+  color: rgb(var(--canvas));
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 500;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .admin-nav {
+    position: sticky;
+    inset: 96px auto auto;
+    display: block;
+    align-self: start;
+    margin-top: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .admin-tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 40px;
+    margin-bottom: 2px;
+    padding: 0 12px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .admin-count {
+    position: static;
+    margin-left: auto;
+  }
+}
+
+@media (hover: hover) {
+  .admin-tab:hover {
+    color: rgb(var(--ink));
+  }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+dialog.sheet {
+  margin: 0 0 0 auto;
+  width: min(480px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  box-shadow: -0.5px 0 0 var(--line-strong), var(--lift);
+  animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+
+dialog.confirm {
+  margin: auto;
+  width: min(400px, calc(100vw - 40px));
+  padding: 24px;
+  border-radius: 20px;
+  background: rgb(var(--layer-1));
+  color: rgb(var(--ink));
+  box-shadow: 0 0 0 0.5px var(--line-strong), var(--lift);
+  animation: enter 0.2s ease-out;
+}
+
+/* First paint of the hero text, before any script has loaded. */
+.enter {
+  animation: enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Projects. By default they are a plain list, which is what very short screens
+   such as a phone on its side get. Anything taller gets the roll. */
+.roll-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 88px 20px 32px;
+}
+
+.roll-items {
+  display: grid;
+  gap: 48px;
+  margin-top: 24px;
+}
+
+.roll-item {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.roll-picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.roll-image,
+.roll-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+/* The picture lights the space behind it with its own colours. */
+.roll-glow {
+  filter: blur(40px) saturate(1.8);
+  opacity: 0.55;
+}
+
+.roll-rail {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .roll-frame {
+    padding: 104px 40px 40px;
+  }
+}
+
+@media (min-height: 541px) {
+  .roll {
+    --step: 60svh;
+    overflow-x: clip;
+  }
+
+  section.roll {
+    scroll-margin-top: 0;
+  }
+
+  .roll-track {
+    position: relative;
+    height: calc(100svh + (var(--count) - 1) * var(--step));
+  }
+
+  .roll-stop {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--index) * var(--step));
+    height: 100svh;
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .roll-track .roll-frame {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .roll-items {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    animation: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* --offset is the distance from the front in projects: 0 is facing you. */
+  .roll-item {
+    position: absolute;
+    inset: 0;
+    perspective: 1300px;
+    pointer-events: none;
+    opacity: calc(1 - 1.25 * max(var(--offset), -1 * var(--offset)));
+  }
+
+  .roll-item[data-active] {
+    pointer-events: auto;
+  }
+
+  .roll-picture,
+  .roll-text {
+    --roll: translateZ(-320px) rotateX(calc(var(--offset) * -75deg)) translateZ(320px);
+    transform: var(--roll);
+  }
+
+  .roll-picture {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .roll-rail {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .roll-rail button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+
+  .roll-rail button::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(var(--ink-3) / 0.6);
+    transition: width 0.25s, background-color 0.25s;
+  }
+
+  .roll-rail button[aria-current]::before {
+    width: 24px;
+    background: rgb(var(--ink));
+  }
+}
+
+@media (min-height: 541px) and (min-width: 768px) {
+  /* Room for the rail. */
+  .roll-items {
+    margin-right: 56px;
+  }
+
+  .roll-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+  }
+
+  .roll-picture {
+    order: 1;
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 11;
+    /* Roll round the drum first, then tilt the picture about its own centre. */
+    transform: var(--roll) rotateY(-18deg) rotateX(5deg);
+  }
+
+  .roll-rail {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    flex-direction: column;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+
+  .roll-rail button::before {
+    transition: height 0.25s, background-color 0.25s;
+  }
+
+  .roll-rail button[aria-current]::before {
+    width: 8px;
+    height: 24px;
+  }
+}
+
+/* Start flush, so the end of the project roll does not peek in above. */
+#contact {
+  scroll-margin-top: 0;
+}
+
+/* Skills as a keyboard. Every key is a real stack of layers in 3D, so its sides
+   stay correct from any angle. --turn is driven by the scroll position. */
+#skills {
+  scroll-snap-align: start;
+}
+
+.keyboard {
+  --key: 128px;
+  --height: 24px;
+  --tilt: 26deg;
+  perspective: 1600px;
+  padding: 8px 0 48px;
+  /* Tilted corners may poke out; they must not widen the page. */
+  overflow-x: clip;
+}
+
+.keyboard-deck {
+  display: grid;
+  gap: 26px;
+  width: fit-content;
+  margin-inline: auto;
+  transform: rotateX(calc(var(--tilt) + var(--turn, 0deg) + var(--lean-x, 0deg)))
+    rotateY(var(--lean-y, 0deg)) rotateZ(var(--twist, -5deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+}
+
+.keyboard-group,
+.keyboard-row,
+.key,
+.key-body {
+  transform-style: preserve-3d;
+}
+
+/* Level with the key tops, or the keys would cover it. */
+.keyboard-group > h3 {
+  transform: translateZ(var(--height));
+}
+
+.keyboard-row {
+  display: grid;
+  grid-template-columns: repeat(5, var(--key));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.key {
+  height: var(--key);
+}
+
+.key-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.18s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.key-layer,
+.key-top {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+
+.key-layer {
+  background: rgb(var(--key-side));
+  transform: translateZ(calc(var(--layer) * var(--height) / 7));
+}
+
+.key-layer:first-child {
+  box-shadow: 0 0 28px 4px rgb(0 0 0 / 0.35);
+}
+
+.key[data-lit] .key-layer:first-child {
+  box-shadow: 0 0 34px 8px rgb(var(--accent-soft) / 0.6);
+}
+
+.key-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  background: rgb(var(--key-top));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform: translateZ(var(--height));
+}
+
+.key-top svg,
+.key-top img {
+  width: 28px;
+  height: 28px;
+}
+
+.key-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+.key:active .key-body {
+  transform: translateZ(-14px);
+}
+
+@media (hover: hover) {
+  .key:hover .key-body {
+    transform: translateZ(-14px);
+  }
+}
+
+@media (max-width: 800px) {
+  .keyboard {
+    --key: calc((min(100vw, 640px) - 120px) / 5);
+  }
+}
+
+/* Phones: four keys across, facing the reader, all three groups on one screen. */
+@media (max-width: 639px) {
+  .keyboard {
+    --key: calc((100vw - 64px) / 4);
+    --height: 12px;
+    --tilt: 16deg;
+    --twist: 0deg;
+    margin-inline: -20px;
+    padding: 0 20px 24px;
+  }
+
+  .keyboard-deck {
+    gap: 18px;
+  }
+
+  .keyboard-row {
+    grid-template-columns: repeat(4, var(--key));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .key-layer,
+  .key-top {
+    border-radius: 14px;
+  }
+
+  .key-layer:first-child {
+    box-shadow: 0 0 16px 2px rgb(0 0 0 / 0.3);
+  }
+
+  .key[data-lit] .key-layer:first-child {
+    box-shadow: 0 0 20px 4px rgb(var(--accent-soft) / 0.55);
+  }
+
+  .key-top {
+    padding: 8px;
+  }
+
+  .key-top svg,
+  .key-top img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .key-name {
+    font-size: 11.5px;
+    line-height: 14px;
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Projects fade between stops instead of rolling. */
+  .roll-picture,
+  .roll-text {
+    transform: none;
+  }
 }
