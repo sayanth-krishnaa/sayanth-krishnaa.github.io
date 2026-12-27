@@ -68,8 +68,26 @@ export default function ContactSection({ profile }: { profile: Profile }) {
       id="contact"
       title="Contact"
       description="Send a message about a project, a role or a question."
+      aside={
+        <div data-reveal="rise" className="mt-6 flex flex-wrap gap-2.5">
+          {links.map(({ href, label, icon: Icon }) =>
+            href ? (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-quiet !min-h-[44px] flex-1 !px-4 sm:flex-none"
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </a>
+            ) : null
+          )}
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit}>
+      <form data-reveal="rise" onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="contact-name" className={labelClass}>
@@ -148,16 +166,6 @@ export default function ContactSection({ profile }: { profile: Profile }) {
             <MapPin className="h-4 w-4 flex-none" aria-hidden="true" />
             {profile.location}
           </li>
-        )}
-        {links.map(({ href, label, icon: Icon }) =>
-          href ? (
-            <li key={label} className="flex items-center gap-2.5">
-              <Icon className="h-4 w-4 flex-none" aria-hidden="true" />
-              <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
-                {label}
-              </a>
-            </li>
-          ) : null
         )}
       </ul>
     </Section>

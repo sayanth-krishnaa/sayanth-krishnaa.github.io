@@ -56,7 +56,11 @@ export async function PUT(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.format() },
+        {
+          // Name the problem, so the form can show something the owner can act on
+          error: parsed.error.issues.map((issue) => issue.message).join(". "),
+          details: parsed.error.format(),
+        },
         { status: 400 }
       );
     }

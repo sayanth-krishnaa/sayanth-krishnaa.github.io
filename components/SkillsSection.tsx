@@ -29,7 +29,7 @@ function Keycap({ skill }: { skill: Skill }) {
         ))}
         <div className="key-top">
           <SkillIcon icon={skill.icon} />
-          <span className="break-words text-[13px] font-medium leading-4">
+          <span className="key-name">
             {displayName(skill.name)}
           </span>
         </div>
@@ -60,7 +60,7 @@ export default function SkillsSection({ skills }: { skills: Skill[] }) {
             if (group.length === 0) return null;
             return (
               <div key={category} className="keyboard-group">
-                <h3 className="text-[15px] font-medium leading-6 text-ink-2">{title}</h3>
+                <h3 className="text-lg font-medium leading-6 sm:text-xl">{title}</h3>
                 <ul className="keyboard-row">
                   {group.map((skill) => (
                     <Keycap key={skill.id} skill={skill} />

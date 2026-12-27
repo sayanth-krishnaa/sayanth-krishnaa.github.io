@@ -30,7 +30,10 @@ export default function GlyphLandscape({ src, text }: { src: string; text: strin
     host.addEventListener("pointerleave", onLeave);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+    const theme = new MutationObserver(() => scene.refreshTheme());
+    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     return () => {
+      theme.disconnect();
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", onScroll);

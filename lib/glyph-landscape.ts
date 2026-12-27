@@ -5,6 +5,9 @@
  * keeps a crisp letter in the red channel and a blurred halo in the green one,
  * so additive blending produces bloom without any post-processing pass.
  *
+ * On a light page light cannot be added, so the same scene is printed instead:
+ * letters absorb light from the paper and halos become stains around them.
+ *
  * The loop only runs while the canvas is on screen and the tab is visible.
  * With reduced motion the camera stays still and frames are drawn on demand.
  */
@@ -86,6 +89,7 @@ void main() {
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uAtlas;
+uniform bool uPaper;
 in vec3 vColor;
 in float vGlow;
 in float vFade;
@@ -96,6 +100,16 @@ void main() {
   vec2 cell = vec2(mod(vChar, ${ATLAS_COLUMNS}.0), floor(vChar / ${ATLAS_COLUMNS}.0));
   vec2 uv = (cell + gl_PointCoord) / vec2(${ATLAS_COLUMNS}.0, ${CHAR_COUNT / ATLAS_COLUMNS}.0);
   vec2 ink = texture(uAtlas, uv).rg;
+  if (uPaper) {
+    float peak = max(max(vColor.r, vColor.g), max(vColor.b, 0.001));
+    vec3 stain = max(pow(vColor / peak, vec3(3.0)), vec3(0.0, 0.36, 0.08));
+    // Dark parts of the picture print heavily, bright parts lightly.
+    float weight = min(1.0, mix(0.8, 0.3, smoothstep(0.14, 0.5, peak)) + vGlow * 0.5);
+    vec3 letter = mix(vec3(0.12, 0.1, 0.1), stain * 0.85, min(1.0, vGlow * 0.6));
+    vec3 absorbed = (1.0 - letter) * weight * ink.r + (1.0 - stain) * ink.g * vGlow * 0.3;
+    color = vec4(absorbed * vFade, 1.0);
+    return;
+  }
   vec3 core = mix(vColor, vec3(1.0), min(0.55, vGlow * 0.22)) * (0.6 + vGlow * 0.7);
   color = vec4((core * ink.r + vColor * ink.g * vGlow * 0.8) * vFade, 1.0);
 }`;
@@ -105,6 +119,8 @@ export interface GlyphLandscapeHandle {
   point(position: { x: number; y: number } | null): void;
   /** How far the hero has scrolled away, from 0 to 1. */
   scroll(progress: number): void;
+  /** Read the page theme again after it changed. */
+  refreshTheme(): void;
   dispose(): void;
 }
 
@@ -328,7 +344,7 @@ export function attachGlyphLandscape(
     const program = createProgram(gl);
     gl.useProgram(program);
     uniforms = Object.fromEntries(
-      ["uViewProjection", "uLight", "uTime", "uReveal", "uScroll", "uPointScale"].map((name) => [
+      ["uViewProjection", "uLight", "uTime", "uReveal", "uScroll", "uPointScale", "uPaper"].map((name) => [
         name,
         gl.getUniformLocation(program, name),
       ])
@@ -356,7 +372,15 @@ export function attachGlyphLandscape(
     gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    applyTheme();
+  }
+
+  function applyTheme(): void {
+    if (!gl) return;
+    const paper = document.documentElement.dataset.theme === "light";
+    gl.uniform1i(uniforms.uPaper, paper ? 1 : 0);
+    if (paper) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
+    else gl.blendFunc(gl.ONE, gl.ONE);
     const [r, g, b] = getComputedStyle(canvas)
       .getPropertyValue("--canvas")
       .trim()
@@ -525,6 +549,11 @@ export function attachGlyphLandscape(
     },
     scroll(progress) {
       scrollProgress = progress;
+      schedule();
+    },
+    refreshTheme() {
+      if (!ready) return;
+      applyTheme();
       schedule();
     },
     dispose() {

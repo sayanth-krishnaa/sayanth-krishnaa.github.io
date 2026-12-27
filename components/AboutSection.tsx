@@ -12,7 +12,7 @@ interface AboutSectionProps {
 export default function AboutSection({ profile, services }: AboutSectionProps) {
   return (
     <Section id="about" title="About">
-      <p className="text-xl leading-8 sm:text-2xl sm:leading-9">
+      <p data-reveal="read" className="text-xl leading-8 sm:text-2xl sm:leading-9">
         {profile.aboutFull || profile.aboutShort}
       </p>
 
@@ -23,6 +23,7 @@ export default function AboutSection({ profile, services }: AboutSectionProps) {
             {services.map((service) => (
               <li
                 key={service.id}
+                data-reveal="rise"
                 className="grid grid-cols-[24px_1fr] gap-x-4 gap-y-1 border-t-hair border-line-strong py-5 sm:grid-cols-[24px_160px_1fr]"
               >
                 <span className="grid h-6 place-items-center">

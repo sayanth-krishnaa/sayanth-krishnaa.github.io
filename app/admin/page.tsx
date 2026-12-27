@@ -18,5 +18,12 @@ export default async function AdminPage() {
     getMessages(),
   ]);
 
-  return <AdminDashboard initialData={data} initialMessages={messages} />;
+  // The password hash must not travel to the browser.
+  const { profile, services, skills, projects } = data;
+  return (
+    <AdminDashboard
+      initialContent={{ profile, services, skills, projects }}
+      initialMessages={messages}
+    />
+  );
 }

@@ -33,29 +33,10 @@ function useActiveSection(): string {
   return active;
 }
 
-/** The hero is dark in both themes, so the bar above it has to be dark as well. */
-function useOverHero(): boolean {
-  const [overHero, setOverHero] = useState(true);
-
-  useEffect(() => {
-    const hero = document.getElementById("hero");
-    if (!hero) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setOverHero(entry.isIntersecting),
-      { rootMargin: "-40px 0px -90% 0px" }
-    );
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
-
-  return overHero;
-}
-
 const iconButton = "grid h-11 w-11 place-items-center rounded-md hover:bg-hover sm:h-9 sm:w-9";
 
 export default function Navbar({ name }: { name: string }) {
   const active = useActiveSection();
-  const overHero = useOverHero();
   const menu = useRef<HTMLDialogElement>(null);
   const closeMenu = () => menu.current?.close();
 
@@ -76,7 +57,6 @@ export default function Navbar({ name }: { name: string }) {
       </a>
 
       <header
-        data-theme={overHero ? "dark" : undefined}
         className="fixed inset-x-0 top-0 z-30 px-3 pt-3 text-ink sm:px-6 sm:pt-4"
       >
         <div className="mx-auto flex max-w-[1160px] items-center justify-between rounded-lg border-hair border-line bg-canvas/70 py-1.5 pl-4 pr-1.5 backdrop-blur-xl backdrop-saturate-150">

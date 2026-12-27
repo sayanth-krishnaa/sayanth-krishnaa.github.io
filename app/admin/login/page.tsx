@@ -3,177 +3,88 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, Lock, User, AlertCircle, ArrowLeft, Loader2, Eye, EyeOff, Check, KeyRound } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ErrorNote, Field } from "@/components/admin/ui";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("KITHUKRISHNA");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [filled, setFilled] = useState(false);
 
-  const handleQuickFill = () => {
-    setUsername("admin");
-    setPassword("KITHUKRISHNA");
-    setFilled(true);
-    setTimeout(() => setFilled(false), 2000);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
     setLoading(true);
-
     try {
-      const res = await fetch("/api/auth/login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Login failed");
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        setError(result?.error || "Could not sign in. Try again.");
+        setLoading(false);
+        return;
       }
-
+      // Stay busy until the dashboard replaces this page.
       router.push("/admin");
       router.refresh();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Invalid credentials");
-    } finally {
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center px-4 sm:px-6">
-      <div className="w-full max-w-md py-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-ink-3 hover:text-ink mb-6 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Portfolio</span>
-        </Link>
-
-        <div className="surface rounded-panel p-6 sm:p-8">
-          {/* Header */}
-          <div className="flex flex-col items-center text-center mb-6">
-            <div className="tile mb-4 text-ink-2">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h1 className="text-2xl font-medium leading-8">
-              Admin Portal
-            </h1>
-            <p className="text-[13px] leading-5 text-ink-3 mt-1">
-              Sign in to manage portfolio content and inquiries
-            </p>
-          </div>
-
-          {/* Credentials Display Box */}
-          <div className="mb-6 p-4 rounded-lg bg-layer-2 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[13px] leading-5 font-medium text-accent">
-                <KeyRound className="w-3.5 h-3.5" />
-                Login Credentials
-              </span>
-              <button
-                type="button"
-                onClick={handleQuickFill}
-                className="btn btn-primary"
-              >
-                {filled ? <Check className="w-3 h-3" /> : null}
-                <span>{filled ? "Filled!" : "Auto-Fill"}</span>
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-[13px] leading-5 pt-1">
-              <div>
-                <span className="text-[13px] leading-5 text-ink-3 block">Admin ID</span>
-                <span className="font-mono font-medium text-ink text-[13px] leading-5">admin</span>
-              </div>
-              <div>
-                <span className="text-[13px] leading-5 text-ink-3 block">Password</span>
-                <span className="font-mono font-medium text-accent text-[13px] leading-5">KITHUKRISHNA</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Error Banner */}
-          {error && (
-            <div className="flex items-center gap-2 p-3 rounded-md bg-danger/10 text-danger text-[13px] leading-5 mb-6">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-[13px] leading-5 text-ink-2 mb-1.5">
-                Admin ID / Username
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-3">
-                  <User className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
-                  className="field !pl-10"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[13px] leading-5 text-ink-2 mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-3">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="KITHUKRISHNA"
-                  className="field !pl-10 !pr-11 font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-3 hover:text-ink transition-colors"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-primary w-full"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <span>Sign In as Admin</span>
-              )}
-            </button>
-          </form>
+    <main className="mx-auto flex min-h-[100svh] w-full max-w-[400px] flex-col justify-center px-5 py-16">
+      <h1 className="enter font-brand text-[44px] font-medium leading-[50px] tracking-[-0.035em]">
+        Sign in
+      </h1>
+      <form onSubmit={submit} className="enter mt-8 grid gap-5 [animation-delay:0.1s]">
+        <Field
+          label="Username"
+          required
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={username}
+          onChange={setUsername}
+        />
+        <div className="relative">
+          <Field
+            label="Password"
+            required
+            type={visible ? "text" : "password"}
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+          />
+          <button
+            type="button"
+            onClick={() => setVisible(!visible)}
+            aria-label={visible ? "Hide password" : "Show password"}
+            className="absolute bottom-0 right-0 grid h-10 w-11 place-items-center rounded-md text-ink-3 hover:text-ink"
+          >
+            {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
         </div>
-      </div>
-    </div>
+        <ErrorNote>{error}</ErrorNote>
+        <button type="submit" disabled={loading} className="btn btn-primary !min-h-[44px]">
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading ? "Signing in" : "Sign in"}
+        </button>
+      </form>
+      <Link
+        href="/"
+        className="mt-8 inline-flex min-h-[44px] items-center gap-2 self-start text-[15px] text-ink-3 hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to the site
+      </Link>
+    </main>
   );
 }

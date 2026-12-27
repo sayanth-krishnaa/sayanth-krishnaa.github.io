@@ -1,6 +1,7 @@
 import React from "react";
 import { getPortfolioData } from "@/lib/db";
 import Navbar from "@/components/Navbar";
+import ScrollMotion from "@/components/ScrollMotion";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import SkillsSection from "@/components/SkillsSection";
@@ -17,6 +18,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <ScrollMotion />
       <Navbar name={data.profile.name} />
       <main id="main">
         <HeroSection profile={data.profile} skills={data.skills} services={data.services} />

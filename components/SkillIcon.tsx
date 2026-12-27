@@ -22,6 +22,15 @@ const GLYPHS: Record<string, LucideIcon> = {
   globe: Globe,
 };
 
+/** Names the CMS can offer in its icon picker. */
+export const SKILL_ICON_NAMES = [
+  "tailwind",
+  "nextjs",
+  ...Object.keys(ARTWORK),
+  ...Object.keys(GLYPHS),
+  "code2",
+];
+
 export default function SkillIcon({ icon }: { icon: string }) {
   if (icon === "tailwind") {
     return (

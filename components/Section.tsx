@@ -5,12 +5,15 @@ export default function Section({
   id,
   title,
   description,
+  aside,
   stacked,
   children,
 }: {
   id: string;
   title: string;
   description?: string;
+  /** Extra content under the heading. */
+  aside?: React.ReactNode;
   /** Keep the heading above, for content that needs the full width. */
   stacked?: boolean;
   children: React.ReactNode;
@@ -26,13 +29,17 @@ export default function Section({
       <div>
         <h2
           id={`${id}-title`}
+          data-reveal="title"
           className="font-brand text-[36px] font-medium leading-[42px] tracking-[-0.035em] sm:text-[52px] sm:leading-[58px]"
         >
           {title}
         </h2>
         {description && (
-          <p className="mt-3 max-w-sm text-base leading-6 text-ink-3">{description}</p>
+          <p data-reveal="rise" className="mt-3 max-w-sm text-base leading-6 text-ink-3">
+            {description}
+          </p>
         )}
+        {aside}
       </div>
       <div className="min-w-0">{children}</div>
     </section>
