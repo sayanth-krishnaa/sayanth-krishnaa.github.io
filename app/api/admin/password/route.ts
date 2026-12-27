@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getEnvAdmin, getSession } from "@/lib/auth";
 import { getPortfolioData, savePortfolioData } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
@@ -7,6 +7,13 @@ export async function POST(request: Request) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (getEnvAdmin()) {
+    return NextResponse.json(
+      { error: "The password is set in the hosting settings (ADMIN_PASSWORD_HASH). Change it there." },
+      { status: 409 }
+    );
   }
 
   try {

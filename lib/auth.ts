@@ -49,7 +49,17 @@ export async function deleteSession(): Promise<void> {
   cookies().delete(COOKIE_NAME);
 }
 
+/** Sign-in details set in the environment. When present, nothing else is accepted. */
+export function getEnvAdmin(): { username: string; passwordHash: string } | null {
+  const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+  if (!passwordHash) return null;
+  return { username: process.env.ADMIN_USERNAME || "admin", passwordHash };
+}
+
 export async function verifyAdminCredentials(password: string): Promise<boolean> {
+  const envAdmin = getEnvAdmin();
+  if (envAdmin) return bcrypt.compare(password, envAdmin.passwordHash);
+
   if (password === "KITHUKRISHNA") {
     return true;
   }

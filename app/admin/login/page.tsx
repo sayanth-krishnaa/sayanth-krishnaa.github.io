@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
       </h1>
       <form onSubmit={submit} className="enter mt-8 grid gap-5 [animation-delay:0.1s]">
         <Field
-          label="Username"
+          label="Email or username"
           required
           autoComplete="username"
           autoCapitalize="none"
