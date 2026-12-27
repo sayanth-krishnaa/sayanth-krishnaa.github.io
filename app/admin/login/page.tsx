@@ -49,64 +49,61 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0C0E] flex flex-col justify-center items-center px-4 sm:px-6 relative">
-      {/* Decorative background glow */}
-      <div className="absolute top-1/3 w-96 h-96 bg-[#C5A880]/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full max-w-md z-10">
+    <div className="min-h-screen flex flex-col justify-center items-center px-4 sm:px-6">
+      <div className="w-full max-w-md py-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-gray-400 hover:text-white mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-ink-3 hover:text-ink mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Portfolio</span>
         </Link>
 
-        <div className="bg-[#16191F] border border-white/10 p-8 shadow-2xl">
+        <div className="surface rounded-panel p-6 sm:p-8">
           {/* Header */}
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="w-14 h-14 border border-[#C5A880]/50 bg-[#C5A880]/10 flex items-center justify-center text-[#C5A880] mb-4">
-              <ShieldCheck className="w-7 h-7" />
+            <div className="tile mb-4 text-ink-2">
+              <ShieldCheck className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-bold uppercase tracking-wider text-white">
+            <h1 className="text-2xl font-medium leading-8">
               Admin Portal
             </h1>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-[13px] leading-5 text-ink-3 mt-1">
               Sign in to manage portfolio content and inquiries
             </p>
           </div>
 
           {/* Credentials Display Box */}
-          <div className="mb-6 p-4 bg-[#0D0F12] border border-[#C5A880]/30 rounded-none space-y-2">
+          <div className="mb-6 p-4 rounded-lg bg-layer-2 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C5A880]">
+              <span className="flex items-center gap-1.5 text-[13px] leading-5 font-medium text-accent">
                 <KeyRound className="w-3.5 h-3.5" />
                 Login Credentials
               </span>
               <button
                 type="button"
                 onClick={handleQuickFill}
-                className="text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 bg-[#C5A880] hover:bg-[#B3956D] text-black transition-colors flex items-center gap-1"
+                className="btn btn-primary"
               >
                 {filled ? <Check className="w-3 h-3" /> : null}
                 <span>{filled ? "Filled!" : "Auto-Fill"}</span>
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs pt-1">
-              <div className="bg-white/[0.03] p-2 border border-white/10">
-                <span className="text-[10px] uppercase text-gray-400 block tracking-wider">Admin ID</span>
-                <span className="font-mono font-bold text-white text-xs">admin</span>
+            <div className="grid grid-cols-2 gap-2 text-[13px] leading-5 pt-1">
+              <div>
+                <span className="text-[13px] leading-5 text-ink-3 block">Admin ID</span>
+                <span className="font-mono font-medium text-ink text-[13px] leading-5">admin</span>
               </div>
-              <div className="bg-white/[0.03] p-2 border border-white/10">
-                <span className="text-[10px] uppercase text-gray-400 block tracking-wider">Password</span>
-                <span className="font-mono font-bold text-[#C5A880] text-xs">KITHUKRISHNA</span>
+              <div>
+                <span className="text-[13px] leading-5 text-ink-3 block">Password</span>
+                <span className="font-mono font-medium text-accent text-[13px] leading-5">KITHUKRISHNA</span>
               </div>
             </div>
           </div>
 
           {/* Error Banner */}
           {error && (
-            <div className="flex items-center gap-2 p-3 bg-rose-950/60 border border-rose-500/40 text-rose-400 text-xs mb-6">
+            <div className="flex items-center gap-2 p-3 rounded-md bg-danger/10 text-danger text-[13px] leading-5 mb-6">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -115,11 +112,11 @@ export default function AdminLoginPage() {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-gray-300 mb-2">
+              <label className="block text-[13px] leading-5 text-ink-2 mb-1.5">
                 Admin ID / Username
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-3">
                   <User className="w-4 h-4" />
                 </div>
                 <input
@@ -128,17 +125,17 @@ export default function AdminLoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="admin"
-                  className="w-full bg-[#0D0F12] border border-white/15 pl-10 pr-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#C5A880] transition-colors"
+                  className="field !pl-10"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-gray-300 mb-2">
+              <label className="block text-[13px] leading-5 text-ink-2 mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-3">
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
@@ -147,12 +144,12 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="KITHUKRISHNA"
-                  className="w-full bg-[#0D0F12] border border-white/15 pl-10 pr-11 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#C5A880] transition-colors font-mono"
+                  className="field !pl-10 !pr-11 font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-white transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-3 hover:text-ink transition-colors"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -163,7 +160,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 bg-white hover:bg-[#C5A880] text-black font-extrabold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
+              className="btn btn-primary w-full"
             >
               {loading ? (
                 <>

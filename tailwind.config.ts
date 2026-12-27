@@ -1,30 +1,55 @@
 import type { Config } from "tailwindcss";
 
+const channel = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
-  darkMode: "class",
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      screens: {
+        // Below this the sidebar collapses to an icon rail.
+        wide: "1000px",
+      },
       colors: {
-        portfolio: {
-          bg: "#0B0C10",
-          card: "#1F2833",
-          lightCard: "#FFFFFF",
-          border: "#2A2E35",
-          accent: "#C5A880", // Tomasz Gajda template warm gold / premium highlight
-          accentHover: "#B3956D",
-          darkBg: "#121212",
-          grayText: "#8F9094",
-        }
+        canvas: channel("canvas"),
+        sidebar: channel("sidebar"),
+        "layer-1": channel("layer-1"),
+        "layer-2": channel("layer-2"),
+        "layer-3": channel("layer-3"),
+        ink: channel("ink"),
+        "ink-2": channel("ink-2"),
+        "ink-3": channel("ink-3"),
+        accent: channel("accent"),
+        success: channel("success"),
+        danger: channel("danger"),
+        line: "var(--line)",
+        "line-strong": "var(--line-strong)",
+        hover: "var(--hover)",
+        active: "var(--active)",
+      },
+      borderWidth: { hair: "0.5px" },
+      // Radius follows component role, not size on screen.
+      borderRadius: {
+        xs: "4px",
+        sm: "8px",
+        md: "12px",
+        lg: "16px",
+        xl: "20px",
+        panel: "28px",
       },
       fontFamily: {
-        sans: ["var(--font-montserrat)", "system-ui", "-apple-system", "sans-serif"],
-        heading: ["var(--font-montserrat)", "sans-serif"]
-      }
+        sans: [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+        brand: ["var(--font-montserrat)", "sans-serif"],
+        mono: ["var(--font-mono)", "SF Mono", "Menlo", "Consolas", "monospace"],
+      },
     },
   },
   plugins: [],

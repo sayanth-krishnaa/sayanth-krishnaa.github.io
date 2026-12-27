@@ -1,6 +1,6 @@
 import React from "react";
 import { getPortfolioData } from "@/lib/db";
-import Navbar from "@/components/Navbar";
+import AppShell from "@/components/AppShell";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import SkillsSection from "@/components/SkillsSection";
@@ -16,14 +16,13 @@ export default async function HomePage() {
   const data = await getPortfolioData();
 
   return (
-    <main className="flex-1">
-      <Navbar name={data.profile.name} />
-      <HeroSection profile={data.profile} />
+    <AppShell profile={data.profile}>
+      <HeroSection profile={data.profile} skills={data.skills} services={data.services} />
       <AboutSection profile={data.profile} services={data.services} />
       <SkillsSection skills={data.skills} />
-      <ProjectsSection projects={data.projects} />
+      <ProjectsSection projects={data.projects} githubUrl={data.profile.github} />
       <ContactSection profile={data.profile} />
       <Footer profile={data.profile} />
-    </main>
+    </AppShell>
   );
 }

@@ -2,110 +2,269 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour channels are stored bare so Tailwind can apply opacity modifiers.
+   Components only use the semantic names mapped in tailwind.config.ts. */
 :root {
-  --bg-primary: #050608;
-  --bg-secondary: #0b0d12;
-  --bg-card: #12141a;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.25);
-  --accent: #c5a880;
-  --accent-glow: rgba(197, 168, 128, 0.15);
+  color-scheme: dark;
+  --canvas: 21 21 23;
+  --sidebar: 27 27 28;
+  --layer-1: 35 35 36;
+  --layer-2: 44 44 46;
+  --layer-3: 53 54 56;
+  --ink: 249 250 251;
+  --ink-2: 207 211 214;
+  --ink-3: 159 164 171;
+  --accent: 122 170 255;
+  --accent-soft: 86 134 254;
+  --success: 78 209 126;
+  --danger: 255 128 128;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.22);
+  --hover: rgb(255 255 255 / 0.08);
+  --active: rgb(255 255 255 / 0.14);
+  --lift: 0 3px 8px rgb(0 0 0 / 0.16), 0 0 24px rgb(0 0 0 / 0.12);
 }
 
-html {
-  scroll-behavior: smooth;
-  font-family: var(--font-montserrat), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg-primary);
-  color: #ffffff;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: 255 255 255;
+  --sidebar: 249 250 251;
+  --layer-1: 255 255 255;
+  --layer-2: 245 247 250;
+  --layer-3: 235 238 242;
+  --ink: 15 17 21;
+  --ink-2: 67 69 74;
+  --ink-3: 97 102 107;
+  --accent: 47 94 204;
+  --accent-soft: 65 118 230;
+  --success: 21 128 61;
+  --danger: 200 24 24;
+  --line: rgb(0 0 0 / 0.12);
+  --line-strong: rgb(0 0 0 / 0.22);
+  --hover: rgb(38 49 72 / 0.06);
+  --active: rgb(38 49 72 / 0.1);
+  --lift: 0 3px 8px rgb(0 0 0 / 0.04), 0 0 24px rgb(0 0 0 / 0.05);
 }
 
-body {
-  background-color: var(--bg-primary);
-  color: #ffffff;
-  overflow-x: hidden;
-  selection-background-color: #c5a880;
-  selection-color: #000000;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: rgb(var(--canvas));
+  }
+
+  body {
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--ink));
+  }
+
+  ::selection {
+    background: rgb(var(--accent-soft) / 0.4);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 56px;
+  }
+
+  ::placeholder {
+    color: rgb(var(--ink-3));
+    opacity: 1;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #050608;
-}
-::-webkit-scrollbar-thumb {
-  background: #222630;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3a4150;
+@layer components {
+  /* Floating surfaces draw their hairline inside the shadow, so the edge takes
+     no layout space and never doubles up with a border. */
+  .surface {
+    background-color: rgb(var(--layer-1));
+    box-shadow: 0 0 0 0.5px var(--line-strong), var(--lift);
+  }
+
+  .card {
+    background-color: rgb(var(--layer-1));
+    border: 0.5px solid var(--line-strong);
+    border-radius: 20px;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border: 0.5px solid var(--line-strong);
+    border-radius: 12px;
+    background-color: rgb(var(--layer-1));
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    transition: background-color 0.1s, opacity 0.1s;
+  }
+
+  .btn-primary {
+    background-color: rgb(var(--ink));
+    color: rgb(var(--canvas));
+  }
+
+  .btn-quiet {
+    border: 0.5px solid var(--line-strong);
+    color: rgb(var(--ink));
+  }
+
+  .btn-danger {
+    border: 1px solid rgb(var(--danger) / 0.4);
+    color: rgb(var(--danger));
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: rgb(var(--ink-2));
+    transition: background-color 0.1s, color 0.1s;
+  }
+
+  .row[aria-current],
+  .row[data-selected="true"] {
+    background-color: var(--active);
+    color: rgb(var(--ink));
+  }
+
+  .field {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 0.5px solid var(--line-strong);
+    border-radius: 12px;
+    background-color: rgb(var(--layer-2));
+    color: rgb(var(--ink));
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .field:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background-color: rgb(var(--accent-soft) / 0.16);
+    color: rgb(var(--accent));
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .btn-quiet:hover,
+    .row:hover:not([aria-current]):not([data-selected="true"]) {
+      background-color: var(--hover);
+    }
+
+    .row:hover {
+      color: rgb(var(--ink));
+    }
+
+    .btn-danger:hover {
+      background-color: rgb(var(--danger) / 0.12);
+    }
+  }
+
+  /* Touch text fields stay at 16px so iOS does not zoom on focus. */
+  @media (pointer: coarse) {
+    .field,
+    .composer-input {
+      font-size: 16px;
+    }
+
+    .row,
+    .btn {
+      min-height: 44px;
+    }
+  }
 }
 
-/* Tomasz Gajda Iconic Framed Badge */
-.tomasz-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid #ffffff;
-  padding: 10px 36px;
-  font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #ffffff;
-  background: #050608;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 1px 1px rgba(255, 255, 255, 0.1);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+/* Smoothed corners where the browser supports them; circles opt out. */
+@supports (corner-shape: superellipse(1.5)) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: superellipse(1.5);
+  }
+
+  .rounded-full,
+  .badge {
+    corner-shape: round;
+  }
 }
 
-.tomasz-badge:hover {
-  border-color: #c5a880;
-  box-shadow: 0 0 25px rgba(197, 168, 128, 0.25);
+dialog.drawer {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  width: min(300px, 86vw);
 }
 
-/* Glass Card */
-.glass-panel {
-  background: rgba(18, 20, 26, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+dialog.drawer::backdrop {
+  background: rgb(0 0 0 / 0.5);
 }
 
-.glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.glass-panel-hover:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-4px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 20px rgba(197, 168, 128, 0.1);
+dialog.drawer[open] {
+  animation: drawer-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Tomasz Signature Input */
-.tomasz-input {
-  background: rgba(11, 13, 18, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 4px solid #ffffff;
-  color: #ffffff;
-  padding: 14px 18px;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  transition: all 0.25s ease;
-}
-.tomasz-input:focus {
-  outline: none;
-  background: rgba(18, 20, 26, 0.95);
-  border-color: rgba(255, 255, 255, 0.25);
-  border-left-color: #c5a880;
-  box-shadow: 0 0 20px rgba(197, 168, 128, 0.15);
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
 }
 
-/* Glow Elements */
-.glow-accent {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(120px);
-  pointer-events: none;
-  opacity: 0.15;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

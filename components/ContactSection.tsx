@@ -1,33 +1,32 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { Profile } from "@/types/portfolio";
-import { Mail, MapPin, Phone, Send, CheckCircle2, AlertCircle, Loader2, Copy, Check } from "lucide-react";
+import { useMessageDraft } from "@/components/AppShell";
+import Section from "@/components/Section";
 
-interface ContactSectionProps {
-  profile: Profile;
-}
+const EMPTY_SENDER = { name: "", email: "", phone: "" };
 
-export default function ContactSection({ profile }: ContactSectionProps) {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: "",
-  });
+export default function ContactSection({ profile }: { profile: Profile }) {
+  const { draft, setDraft } = useMessageDraft();
+  const [sender, setSender] = useState(EMPTY_SENDER);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(profile.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can be refused; the address stays visible and linked.
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setStatus("loading");
     setFeedback("");
 
@@ -35,212 +34,130 @@ export default function ContactSection({ profile }: ContactSectionProps) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...sender, message: draft }),
       });
-
       const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to submit message");
-      }
+      if (!res.ok) throw new Error(data.error || "Your message was not sent. Please try again.");
 
       setStatus("success");
-      setFeedback("Thank you! Your message has been sent successfully.");
-      setFormData({ name: "", email: "", phone: "", message: "" });
+      setFeedback("Message sent. Thank you!");
+      setSender(EMPTY_SENDER);
+      setDraft("");
     } catch (err: unknown) {
       setStatus("error");
-      setFeedback(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setFeedback(
+        err instanceof Error ? err.message : "Your message was not sent. Please try again."
+      );
     }
   };
 
+  const field = (key: keyof typeof EMPTY_SENDER) => ({
+    id: `contact-${key}`,
+    name: key,
+    value: sender[key],
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+      setSender({ ...sender, [key]: event.target.value }),
+    className: "field mt-1.5",
+  });
+  const labelClass = "block text-[13px] leading-5 text-ink-2";
+
   return (
-    <section id="contact" className="py-32 bg-[#050608] relative border-t border-white/10">
-      <div className="max-w-5xl mx-auto px-6 sm:px-8 text-center">
-        {/* Tomasz Gajda Framed Box Header */}
-        <div className="flex flex-col items-center mb-10">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
-            <div className="w-5 h-5 flex items-center justify-center">
-              <Image
-                src="/assets/template/ic_baseline-double-arrow.svg"
-                alt="separator"
-                width={16}
-                height={16}
-                className="opacity-70 rotate-180"
-              />
-            </div>
-            <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
+    <Section
+      id="contact"
+      title="Contact"
+      description="Send a message about a project, a role or a question."
+    >
+      <form onSubmit={handleSubmit} className="surface mt-8 rounded-panel p-4 sm:p-5">
+        <label htmlFor="contact-message" className={labelClass}>
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          required
+          minLength={5}
+          maxLength={2000}
+          rows={5}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="What are you working on, and when do you need it?"
+          className="field mt-1.5 resize-y !rounded-lg"
+        />
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-3">
+          <div>
+            <label htmlFor="contact-name" className={labelClass}>
+              Name
+            </label>
+            <input type="text" required maxLength={100} autoComplete="name" {...field("name")} />
           </div>
-
-          <div className="tomasz-badge">CONTACT</div>
-
-          <div className="flex items-center gap-4 mt-4">
-            <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
-            <div className="w-5 h-5 flex items-center justify-center">
-              <Image
-                src="/assets/template/ic_baseline-double-arrow.svg"
-                alt="separator"
-                width={16}
-                height={16}
-                className="opacity-70"
-              />
-            </div>
-            <div className="h-[2px] w-16 sm:w-28 bg-white/20" />
+          <div>
+            <label htmlFor="contact-email" className={labelClass}>
+              Email
+            </label>
+            <input type="email" required autoComplete="email" {...field("email")} />
           </div>
-        </div>
-
-        <p className="text-gray-400 text-sm sm:text-base font-light max-w-xl mx-auto mb-20 leading-relaxed">
-          Submit the form below or reach out directly for collaborations, inquiries, and consulting.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 text-left">
-          {/* Direct Details Card */}
-          <div className="md:col-span-5 bg-[#0E1017] p-8 border border-white/15 shadow-xl flex flex-col justify-between">
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-base font-black uppercase tracking-[0.2em] text-white mb-2">
-                  Direct Inquiries
-                </h3>
-                <p className="text-xs text-gray-400 font-light leading-relaxed">
-                  Available for freelance projects, full-time engineering roles, and system architecture.
-                </p>
-              </div>
-
-              {/* Email with copy button */}
-              <div className="p-4 bg-[#050608] border border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 overflow-hidden">
-                  <Mail className="w-4 h-4 text-[#C5A880] shrink-0" />
-                  <span className="text-xs text-gray-200 font-medium truncate">
-                    {profile.email}
-                  </span>
-                </div>
-                <button
-                  onClick={handleCopyEmail}
-                  className="p-1.5 border border-white/10 hover:border-white text-gray-400 hover:text-white transition-colors shrink-0"
-                  title="Copy email to clipboard"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-
-              {/* Phone */}
-              {profile.phone && (
-                <div className="p-4 bg-[#050608] border border-white/10 flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-[#C5A880] shrink-0" />
-                  <span className="text-xs text-gray-200 font-medium">
-                    {profile.phone}
-                  </span>
-                </div>
-              )}
-
-              {/* Location */}
-              <div className="p-4 bg-[#050608] border border-white/10 flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-[#C5A880] shrink-0" />
-                <span className="text-xs text-gray-200 font-medium">
-                  {profile.location}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-8 border-t border-white/10 text-xs text-gray-500 font-light">
-              Response time: typically within 24 hours.
-            </div>
-          </div>
-
-          {/* Contact Form */}
-          <div className="md:col-span-7 bg-[#0E1017] p-8 sm:p-10 border border-white/15 shadow-2xl">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
-                  ENTER YOUR NAME*
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. John Doe"
-                  className="w-full tomasz-input"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
-                  ENTER YOUR EMAIL*
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="john@example.com"
-                  className="w-full tomasz-input"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
-                  PHONE NUMBER (OPTIONAL)
-                </label>
-                <input
-                  type="text"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  placeholder="+1 555 123 4567"
-                  className="w-full tomasz-input"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-[0.2em] font-extrabold text-gray-300 mb-2">
-                  YOUR MESSAGE*
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Tell me about your project, timeline, and goals..."
-                  className="w-full tomasz-input resize-none"
-                />
-              </div>
-
-              {/* Status Alert */}
-              {status === "success" && (
-                <div className="flex items-center gap-2.5 p-3.5 bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-xs font-semibold">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{feedback}</span>
-                </div>
-              )}
-
-              {status === "error" && (
-                <div className="flex items-center gap-2.5 p-3.5 bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs font-semibold">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{feedback}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={status === "loading"}
-                className="w-full py-4 bg-white hover:bg-[#C5A880] text-black font-black text-xs uppercase tracking-[0.25em] transition-all flex items-center justify-center gap-3 shadow-xl hover:shadow-[#C5A880]/20 disabled:opacity-50"
-              >
-                {status === "loading" ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>TRANSMITTING...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>SUBMIT MESSAGE</span>
-                    <Send className="w-3.5 h-3.5" />
-                  </>
-                )}
-              </button>
-            </form>
+          <div>
+            <label htmlFor="contact-phone" className={labelClass}>
+              Phone (optional)
+            </label>
+            <input type="tel" maxLength={30} autoComplete="tel" {...field("phone")} />
           </div>
         </div>
-      </div>
-    </section>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className="flex min-h-[20px] items-center gap-2 text-sm leading-5">
+            {status === "success" && (
+              <>
+                <CheckCircle2 className="h-4 w-4 flex-none text-success" aria-hidden="true" />
+                {feedback}
+              </>
+            )}
+            {status === "error" && (
+              <>
+                <AlertCircle className="h-4 w-4 flex-none text-danger" aria-hidden="true" />
+                {feedback}
+              </>
+            )}
+          </p>
+          <button type="submit" disabled={status === "loading"} className="btn btn-primary ml-auto">
+            {status === "loading" && <Loader2 className="h-4 w-4 animate-spin" />}
+            {status === "loading" ? "Sending" : "Send message"}
+          </button>
+        </div>
+      </form>
+
+      <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-[15px] leading-6 text-ink-2">
+        <li className="flex min-w-0 items-center gap-2.5">
+          <Mail className="h-4 w-4 flex-none" aria-hidden="true" />
+          <a href={`mailto:${profile.email}`} className="min-w-0 break-all hover:text-ink">
+            {profile.email}
+          </a>
+          <button
+            type="button"
+            onClick={copyEmail}
+            aria-label={copied ? "Email copied" : "Copy email"}
+            title={copied ? "Copied" : "Copy email"}
+            className="-my-1 grid h-8 w-8 flex-none place-items-center rounded-sm hover:bg-hover [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+          >
+            {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+          </button>
+        </li>
+        {profile.phone && (
+          <li className="flex items-center gap-2.5">
+            <Phone className="h-4 w-4 flex-none" aria-hidden="true" />
+            <a href={`tel:${profile.phone.replace(/[^+\d]/g, "")}`} className="hover:text-ink">
+              {profile.phone}
+            </a>
+          </li>
+        )}
+        {profile.location && (
+          <li className="flex items-center gap-2.5">
+            <MapPin className="h-4 w-4 flex-none" aria-hidden="true" />
+            {profile.location}
+          </li>
+        )}
+      </ul>
+    </Section>
   );
 }
