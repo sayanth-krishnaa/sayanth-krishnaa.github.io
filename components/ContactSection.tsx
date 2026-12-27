@@ -1,16 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail, MapPin, Phone } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Copy, Github, Linkedin, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { Profile } from "@/types/portfolio";
-import { useMessageDraft } from "@/components/AppShell";
+import { realUrl } from "@/lib/display";
 import Section from "@/components/Section";
 
-const EMPTY_SENDER = { name: "", email: "", phone: "" };
+const EMPTY_FORM = { name: "", email: "", phone: "", message: "" };
 
 export default function ContactSection({ profile }: { profile: Profile }) {
-  const { draft, setDraft } = useMessageDraft();
-  const [sender, setSender] = useState(EMPTY_SENDER);
+  const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [copied, setCopied] = useState(false);
@@ -34,15 +33,14 @@ export default function ContactSection({ profile }: { profile: Profile }) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...sender, message: draft }),
+        body: JSON.stringify(form),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Your message was not sent. Please try again.");
 
       setStatus("success");
       setFeedback("Message sent. Thank you!");
-      setSender(EMPTY_SENDER);
-      setDraft("");
+      setForm(EMPTY_FORM);
     } catch (err: unknown) {
       setStatus("error");
       setFeedback(
@@ -51,14 +49,18 @@ export default function ContactSection({ profile }: { profile: Profile }) {
     }
   };
 
-  const field = (key: keyof typeof EMPTY_SENDER) => ({
+  const field = (key: keyof typeof EMPTY_FORM) => ({
     id: `contact-${key}`,
     name: key,
-    value: sender[key],
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-      setSender({ ...sender, [key]: event.target.value }),
+    value: form[key],
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm({ ...form, [key]: event.target.value }),
     className: "field mt-1.5",
   });
+  const links = [
+    { href: realUrl(profile.github), label: "GitHub", icon: Github },
+    { href: realUrl(profile.linkedin), label: "LinkedIn", icon: Linkedin },
+  ];
   const labelClass = "block text-[13px] leading-5 text-ink-2";
 
   return (
@@ -67,24 +69,8 @@ export default function ContactSection({ profile }: { profile: Profile }) {
       title="Contact"
       description="Send a message about a project, a role or a question."
     >
-      <form onSubmit={handleSubmit} className="surface mt-8 rounded-panel p-4 sm:p-5">
-        <label htmlFor="contact-message" className={labelClass}>
-          Message
-        </label>
-        <textarea
-          id="contact-message"
-          name="message"
-          required
-          minLength={5}
-          maxLength={2000}
-          rows={5}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="What are you working on, and when do you need it?"
-          className="field mt-1.5 resize-y !rounded-lg"
-        />
-
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-3">
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="contact-name" className={labelClass}>
               Name
@@ -97,11 +83,17 @@ export default function ContactSection({ profile }: { profile: Profile }) {
             </label>
             <input type="email" required autoComplete="email" {...field("email")} />
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <label htmlFor="contact-phone" className={labelClass}>
               Phone (optional)
             </label>
             <input type="tel" maxLength={30} autoComplete="tel" {...field("phone")} />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="contact-message" className={labelClass}>
+              Message
+            </label>
+            <textarea required minLength={5} maxLength={2000} rows={6} {...field("message")} />
           </div>
         </div>
 
@@ -127,7 +119,7 @@ export default function ContactSection({ profile }: { profile: Profile }) {
         </div>
       </form>
 
-      <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-[15px] leading-6 text-ink-2">
+      <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t-hair border-line-strong pt-6 text-[15px] leading-6 text-ink-2">
         <li className="flex min-w-0 items-center gap-2.5">
           <Mail className="h-4 w-4 flex-none" aria-hidden="true" />
           <a href={`mailto:${profile.email}`} className="min-w-0 break-all hover:text-ink">
@@ -156,6 +148,16 @@ export default function ContactSection({ profile }: { profile: Profile }) {
             <MapPin className="h-4 w-4 flex-none" aria-hidden="true" />
             {profile.location}
           </li>
+        )}
+        {links.map(({ href, label, icon: Icon }) =>
+          href ? (
+            <li key={label} className="flex items-center gap-2.5">
+              <Icon className="h-4 w-4 flex-none" aria-hidden="true" />
+              <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+                {label}
+              </a>
+            </li>
+          ) : null
         )}
       </ul>
     </Section>

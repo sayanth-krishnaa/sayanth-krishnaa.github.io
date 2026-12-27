@@ -6,10 +6,6 @@ const config: Config = {
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      screens: {
-        // Below this the sidebar collapses to an icon rail.
-        wide: "1000px",
-      },
       colors: {
         canvas: channel("canvas"),
         sidebar: channel("sidebar"),

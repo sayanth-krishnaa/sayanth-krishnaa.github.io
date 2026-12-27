@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ExternalLink, FolderGit2, Github } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 import { Project } from "@/types/portfolio";
 import { displayName, realUrl } from "@/lib/display";
 import Section from "@/components/Section";
@@ -14,62 +14,90 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "designed", label: "Designed" },
 ];
 
-function ProjectCard({ project }: { project: Project }) {
+const FALLBACK_IMAGE = "/assets/template/image 17.svg";
+
+function ProjectLink({ href, label, title }: { href: string; label: string; title: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label} of ${title}`}
+      className="inline-flex items-center gap-1 rounded-sm py-1 text-[15px] font-medium leading-6 underline decoration-ink-3 underline-offset-4 hover:decoration-ink [@media(pointer:coarse)]:py-2.5"
+    >
+      {label}
+      <ArrowUpRight className="h-4 w-4" />
+    </a>
+  );
+}
+
+function ProjectRow({
+  project,
+  active,
+  onActivate,
+}: {
+  project: Project;
+  active: boolean;
+  onActivate: () => void;
+}) {
   const demoUrl = realUrl(project.demoUrl);
   const githubUrl = realUrl(project.githubUrl);
 
   return (
-    <li className="card flex flex-col overflow-hidden">
-      <div className="aspect-[16/10] overflow-hidden border-b-hair border-line bg-layer-2">
-        {/* eslint-disable-next-line @next/next/no-img-element -- CMS images can come from any host */}
-        <img
-          src={project.image || "/assets/template/image 17.svg"}
-          alt=""
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-[17px] font-medium leading-6">{project.title}</h3>
-          <span className="badge mt-0.5 flex-none">{displayName(project.category.toUpperCase())}</span>
+    <li
+      onPointerEnter={onActivate}
+      onFocus={onActivate}
+      className="border-t-hair border-line-strong py-8 lg:py-10"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- CMS images can come from any host */}
+      <img
+        src={project.image || FALLBACK_IMAGE}
+        alt=""
+        loading="lazy"
+        className="mb-6 aspect-[16/10] w-full rounded-lg object-cover md:hidden"
+      />
+      <h3
+        className={`break-words font-brand text-[32px] font-medium leading-[38px] tracking-[-0.03em] transition-colors duration-300 lg:text-[44px] lg:leading-[50px] ${
+          active ? "" : "md:text-ink-3"
+        }`}
+      >
+        {project.title}
+      </h3>
+      <p className="mt-3 max-w-xl text-base leading-6 text-ink-2">{project.description}</p>
+      <p className="mt-3 text-[15px] leading-6 text-ink-3">
+        {[displayName(project.category.toUpperCase()), ...project.tags].join(", ")}
+      </p>
+      {(demoUrl || githubUrl) && (
+        <div className="mt-3 flex flex-wrap gap-x-6">
+          {demoUrl && <ProjectLink href={demoUrl} label="Live demo" title={project.title} />}
+          {githubUrl && <ProjectLink href={githubUrl} label="Source" title={project.title} />}
         </div>
-        <p className="mt-2 text-[15px] leading-6 text-ink-3">{project.description}</p>
-        {project.tags.length > 0 && (
-          <p className="mb-5 mt-4 font-mono text-[13px] leading-5 text-ink-2">
-            {project.tags.join(", ")}
-          </p>
-        )}
-        {(demoUrl || githubUrl) && (
-          <div className="mt-auto flex flex-wrap gap-2">
-            {demoUrl && (
-              <a
-                href={demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Live demo of ${project.title}`}
-                className="btn btn-primary"
-              >
-                <ExternalLink className="h-4 w-4" />
-                Live demo
-              </a>
-            )}
-            {githubUrl && (
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Source code of ${project.title}`}
-                className="btn btn-quiet"
-              >
-                <Github className="h-4 w-4" />
-                Source
-              </a>
-            )}
-          </div>
-        )}
-      </div>
+      )}
     </li>
+  );
+}
+
+/** Wide screens only. Pictures hang in 3D space and swing in as projects are pointed at. */
+function ProjectStage({ projects, activeId }: { projects: Project[]; activeId: string }) {
+  const activeIndex = projects.findIndex((project) => project.id === activeId);
+
+  return (
+    <div aria-hidden="true" className="hidden md:block">
+      <div className="stage">
+        {projects.map((project, index) => {
+          const src = project.image || FALLBACK_IMAGE;
+          const place = index === activeIndex ? "active" : index < activeIndex ? "before" : "after";
+          return (
+            <div key={project.id} className="stage-panel" data-place={place}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- CMS images can come from any host */}
+              <img src={src} alt="" loading="lazy" className="stage-glow" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- CMS images can come from any host */}
+              <img src={src} alt="" loading="lazy" className="stage-picture" />
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -81,20 +109,21 @@ export default function ProjectsSection({
   githubUrl: string;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [pointedId, setPointedId] = useState<string | null>(null);
   const profileUrl = realUrl(githubUrl);
   const matches = (value: Filter) =>
     projects.filter((project) => value === "all" || project.category === value);
   const visible = matches(filter).sort((a, b) => Number(b.featured) - Number(a.featured));
+  const active = visible.find((project) => project.id === pointedId) ?? visible[0];
 
   if (projects.length === 0) {
     return (
       <Section id="portfolio" title="Projects">
-        <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-line-strong px-6 py-14 text-center">
-          <FolderGit2 className="h-6 w-6 text-ink-3" aria-hidden="true" />
-          <p className="mt-4 text-base font-medium leading-6">Projects are on their way</p>
+        <div className="flex flex-col items-start">
+          <p className="text-xl leading-8 sm:text-2xl sm:leading-9">Projects are on their way.</p>
           {profileUrl && (
             <>
-              <p className="mt-1 text-[15px] leading-6 text-ink-3">
+              <p className="mt-2 text-base leading-6 text-ink-3">
                 Until then, the code is on GitHub.
               </p>
               <a
@@ -114,7 +143,7 @@ export default function ProjectsSection({
   }
 
   return (
-    <Section id="portfolio" title="Projects">
+    <Section id="portfolio" title="Projects" stacked>
       <div
         role="group"
         aria-label="Filter projects"
@@ -137,11 +166,19 @@ export default function ProjectsSection({
       </div>
 
       {visible.length > 0 ? (
-        <ul className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {visible.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </ul>
+        <div className="mt-8 grid md:grid-cols-2 md:gap-10 lg:gap-16">
+          <ul>
+            {visible.map((project) => (
+              <ProjectRow
+                key={project.id}
+                project={project}
+                active={project.id === active.id}
+                onActivate={() => setPointedId(project.id)}
+              />
+            ))}
+          </ul>
+          <ProjectStage projects={visible} activeId={active.id} />
+        </div>
       ) : (
         <p className="mt-8 text-[15px] text-ink-3">No {filter} projects yet.</p>
       )}

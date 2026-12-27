@@ -4,7 +4,8 @@
 
 /* Colour channels are stored bare so Tailwind can apply opacity modifiers.
    Components only use the semantic names mapped in tailwind.config.ts. */
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
   --canvas: 21 21 23;
   --sidebar: 27 27 28;
@@ -22,6 +23,8 @@
   --line-strong: rgb(255 255 255 / 0.22);
   --hover: rgb(255 255 255 / 0.08);
   --active: rgb(255 255 255 / 0.14);
+  --key-top: 50 51 54;
+  --key-side: 30 30 33;
   --lift: 0 3px 8px rgb(0 0 0 / 0.16), 0 0 24px rgb(0 0 0 / 0.12);
 }
 
@@ -43,6 +46,8 @@
   --line-strong: rgb(0 0 0 / 0.22);
   --hover: rgb(38 49 72 / 0.06);
   --active: rgb(38 49 72 / 0.1);
+  --key-top: 250 251 252;
+  --key-side: 200 205 214;
   --lift: 0 3px 8px rgb(0 0 0 / 0.04), 0 0 24px rgb(0 0 0 / 0.05);
 }
 
@@ -67,7 +72,7 @@
   }
 
   section[id] {
-    scroll-margin-top: 56px;
+    scroll-margin-top: 48px;
   }
 
   ::placeholder {
@@ -208,8 +213,7 @@
 
   /* Touch text fields stay at 16px so iOS does not zoom on focus. */
   @media (pointer: coarse) {
-    .field,
-    .composer-input {
+    .field {
       font-size: 16px;
     }
 
@@ -234,25 +238,189 @@
   }
 }
 
-dialog.drawer {
+dialog.menu {
   margin: 0;
   max-width: none;
   max-height: none;
+  width: 100vw;
   height: 100dvh;
-  width: min(300px, 86vw);
 }
 
-dialog.drawer::backdrop {
-  background: rgb(0 0 0 / 0.5);
+dialog.menu[open] {
+  animation: menu-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-dialog.drawer[open] {
-  animation: drawer-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes drawer-in {
+@keyframes menu-in {
   from {
-    transform: translateX(-100%);
+    opacity: 0;
+    transform: perspective(900px) rotateX(-14deg);
+    transform-origin: top;
+  }
+}
+
+/* Project pictures hang in 3D space beside the list. */
+.stage {
+  position: sticky;
+  top: 18vh;
+  aspect-ratio: 16 / 11;
+  perspective: 1300px;
+}
+
+.stage-panel {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(-20deg) rotateX(6deg);
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s;
+}
+
+.stage-panel[data-place="before"] {
+  transform: translate3d(0, -60%, -420px) rotateY(-20deg) rotateX(55deg);
+  opacity: 0;
+}
+
+.stage-panel[data-place="after"] {
+  transform: translate3d(0, 60%, -420px) rotateY(-20deg) rotateX(-55deg);
+  opacity: 0;
+}
+
+.stage-picture,
+.stage-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+/* The picture lights the space behind it with its own colours. */
+.stage-glow {
+  filter: blur(44px) saturate(1.8);
+  opacity: 0.6;
+  transform: translateZ(-70px);
+}
+
+/* Skills as a keyboard. The deck is tilted in 3D and every key is a real stack
+   of layers, so its sides stay correct from any angle. */
+.keyboard {
+  --key: 128px;
+  --height: 26px;
+  perspective: 1600px;
+  padding: 24px 0 72px;
+  /* Tilted corners may poke out; they must not widen the page. */
+  overflow-x: clip;
+}
+
+.keyboard-deck {
+  display: grid;
+  gap: 26px;
+  width: fit-content;
+  margin-inline: auto;
+  transform: rotateX(calc(44deg + var(--lean-x, 0deg))) rotateY(var(--lean-y, 0deg)) rotateZ(-16deg);
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease-out;
+}
+
+.keyboard-group,
+.keyboard-row,
+.key,
+.key-body {
+  transform-style: preserve-3d;
+}
+
+/* Level with the key tops, or the keys would cover it. */
+.keyboard-group > h3 {
+  transform: translateZ(var(--height));
+}
+
+.keyboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.key {
+  width: var(--key);
+  height: var(--key);
+}
+
+.key-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.18s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.key-layer,
+.key-top {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+
+.key-layer {
+  background: rgb(var(--key-side));
+  transform: translateZ(calc(var(--layer) * var(--height) / 7));
+}
+
+.key-layer:first-child {
+  box-shadow: 0 0 28px 4px rgb(0 0 0 / 0.35);
+}
+
+.key[data-lit] .key-layer:first-child {
+  box-shadow: 0 0 34px 8px rgb(var(--accent-soft) / 0.6);
+}
+
+.key-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  background: rgb(var(--key-top));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform: translateZ(var(--height));
+}
+
+.key-top svg,
+.key-top img {
+  width: 28px;
+  height: 28px;
+}
+
+.key:active .key-body {
+  transform: translateZ(-14px);
+}
+
+@media (hover: hover) {
+  .key:hover .key-body {
+    transform: translateZ(-14px);
+  }
+}
+
+@media (max-width: 900px) {
+  .keyboard {
+    /* Three keys to a row on phones, with room for the tilt. */
+    --key: min(112px, calc((100vw - 84px) / 3));
+    --height: 18px;
+    perspective: 2400px;
+    margin-inline: -20px;
+    padding: 0 20px 24px;
+  }
+
+  .keyboard-deck {
+    width: auto;
+    transform: rotateX(24deg) rotateZ(-4deg);
+  }
+
+  .keyboard-row {
+    gap: 10px;
+  }
+
+  .key-top {
+    padding: 12px;
   }
 }
 

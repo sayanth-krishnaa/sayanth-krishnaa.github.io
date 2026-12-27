@@ -1,6 +1,6 @@
 import React from "react";
 import { getPortfolioData } from "@/lib/db";
-import AppShell from "@/components/AppShell";
+import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import SkillsSection from "@/components/SkillsSection";
@@ -16,13 +16,16 @@ export default async function HomePage() {
   const data = await getPortfolioData();
 
   return (
-    <AppShell profile={data.profile}>
-      <HeroSection profile={data.profile} skills={data.skills} services={data.services} />
-      <AboutSection profile={data.profile} services={data.services} />
-      <SkillsSection skills={data.skills} />
-      <ProjectsSection projects={data.projects} githubUrl={data.profile.github} />
-      <ContactSection profile={data.profile} />
+    <>
+      <Navbar name={data.profile.name} />
+      <main id="main">
+        <HeroSection profile={data.profile} skills={data.skills} services={data.services} />
+        <AboutSection profile={data.profile} services={data.services} />
+        <SkillsSection skills={data.skills} />
+        <ProjectsSection projects={data.projects} githubUrl={data.profile.github} />
+        <ContactSection profile={data.profile} />
+      </main>
       <Footer profile={data.profile} />
-    </AppShell>
+    </>
   );
 }
