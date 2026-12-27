@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPortfolioData } from "@/lib/db";
-import { createSession, getEnvAdmin, verifyAdminCredentials } from "@/lib/auth";
+import { createSession, getAdmin, verifyAdminCredentials } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
@@ -14,11 +13,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const envAdmin = getEnvAdmin();
-    const adminUsername = envAdmin?.username ?? (await getPortfolioData()).admin.username;
-    const isUserValid =
-      username.trim().toLowerCase() === adminUsername.toLowerCase() ||
-      (!envAdmin && username === "admin");
+    const adminUsername = getAdmin().username;
+    const isUserValid = username.trim().toLowerCase() === adminUsername.toLowerCase();
     const isPasswordValid = await verifyAdminCredentials(password);
 
     if (!isUserValid || !isPasswordValid) {
